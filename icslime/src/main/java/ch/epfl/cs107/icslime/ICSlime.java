@@ -1,5 +1,7 @@
 package ch.epfl.cs107.icslime;
 
+import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
+import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
 import ch.epfl.cs107.play.areagame.AreaGame;
 import ch.epfl.cs107.play.io.FileSystem;
@@ -10,34 +12,74 @@ import ch.epfl.cs107.play.window.Window;
 import static ch.epfl.cs107.icslime.KeyBindings.*;
 import static ch.epfl.cs107.play.math.Orientation.DOWN;
 
+/**
+ * The ICSlime game: a grid-based game made of several areas.
+ */
 public final class ICSlime extends AreaGame {
 
+    /** Title of the area in which the game starts. */
+    private static final String STARTING_AREA = "DarkAnteroom";
+
+    /** The main character of the game. */
+    private ICSlimePlayer player;
+
+    /**
+     * Gives the title of the game.
+     *
+     * @return (String): the title of the game
+     */
     @Override
     public String getTitle() {
         return "ICSlime";
     }
 
-
+    /**
+     * Initializes the game: creates the areas, then the player in the starting area.
+     *
+     * @param window     (Window): display context, not null
+     * @param fileSystem (FileSystem): given file system, not null
+     * @return (boolean): true if the game begins properly
+     */
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
             createAreas();
-            setCurrentArea("DarkAnteroom",true);
+            initArea(STARTING_AREA);
             return true;
         }
         return false;
     }
 
+    /**
+     * Updates the game, and therefore its current area.
+     *
+     * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
+     */
     @Override
     public void update(float deltaTime) {
         super.update(deltaTime);
         Keyboard keyboard = getWindow().getKeyboard();
 
-        // TODO: complete
+        // TODO: reset of the game (section 2.6)
     }
 
-    private void createAreas(){
+    /**
+     * Adds all the areas of the game.
+     */
+    private void createAreas() {
         addArea(new DarkAnteroom());
     }
 
+    /**
+     * Starts an area and creates the player in it.
+     *
+     * @param areaKey (String): title of the area, not null
+     */
+    private void initArea(String areaKey) {
+        ICSlimeArea area = (ICSlimeArea) setCurrentArea(areaKey, true);
+        DiscreteCoordinates coords = area.getPlayerSpawnPosition();
+        player = new ICSlimePlayer(area, DOWN, coords);
+        player.enterArea(area, coords);
+        player.centerCamera();
+    }
 }

@@ -1,4 +1,194 @@
 package ch.epfl.cs107.icslime.actor;
 
-public class ICSlimePlayer {
+import ch.epfl.cs107.icslime.KeyBindings;
+import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.window.Button;
+import ch.epfl.cs107.play.window.Canvas;
+import ch.epfl.cs107.play.window.Keyboard;
+
+import java.util.Collections;
+import java.util.List;
+
+import static ch.epfl.cs107.icslime.actor.util.RandomGenerator.randomEnumValue;
+
+/**
+ * The main character of the ICSlime game: a slime controlled with the keyboard.
+ */
+public class ICSlimePlayer extends ICSlimeCharacter {
+
+    /** Number of frames taken by a move of one cell. */
+    private final static int MOVE_DURATION = 6;
+
+    /** Duration of the animations of the player. */
+    private final static int ANIMATION_DURATION = 4;
+
+    /** Number of images of the idle animation. */
+    private final static int IDLE_FRAMES = 6;
+
+    /** Number of images of the walking animation. */
+    private final static int WALK_FRAMES = 8;
+
+    /** Width and height of the drawing of a slime of one cell. */
+    private final static float SIZE = 4f;
+
+    /** Possible states of the player. */
+    private enum PlayerState {
+        IDLE, WALK
+    }
+
+    /** Category of the slime. */
+    private SlimeType slimeType;
+
+    /** Current state of the player. */
+    private PlayerState playerState = PlayerState.IDLE;
+
+    /** Keys which control the player. */
+    private final KeyBindings.PlayerKeyBindings keyBindings = KeyBindings.PLAYER_AZERTY;
+
+    /** Animation used when the player does not move. */
+    private final OrientedAnimation idleAnimation;
+
+    /** Animation used when the player walks. */
+    private final OrientedAnimation walkAnimation;
+
+    /**
+     * ICSlimePlayer constructor with a given slime type
+     *
+     * @param area        (Area): owner area, not null
+     * @param orientation (Orientation): initial orientation, not null
+     * @param position    (DiscreteCoordinates): initial position, not null
+     * @param slimeType   (SlimeType): category of the slime, not null
+     */
+    public ICSlimePlayer(Area area, Orientation orientation, DiscreteCoordinates position, SlimeType slimeType) {
+        super(area, orientation, position);
+        this.slimeType = slimeType;
+
+        String path = "icslime/slime/" + slimeType.folderName;
+        Vector anchor = new Vector(-1.5f, -1.5f);
+        idleAnimation = new OrientedAnimation(path + "Idle", ANIMATION_DURATION, this, anchor,
+                slimeType.order(true), IDLE_FRAMES, SIZE, SIZE,
+                slimeType.regionSize, slimeType.regionSize, true);
+        walkAnimation = new OrientedAnimation(path + "Walk", ANIMATION_DURATION, this, anchor,
+                slimeType.order(false), WALK_FRAMES, SIZE, SIZE,
+                slimeType.regionSize, slimeType.regionSize, true);
+    }
+
+    /**
+     * ICSlimePlayer constructor with a random slime type
+     *
+     * @param area        (Area): owner area, not null
+     * @param orientation (Orientation): initial orientation, not null
+     * @param position    (DiscreteCoordinates): initial position, not null
+     */
+    public ICSlimePlayer(Area area, Orientation orientation, DiscreteCoordinates position) {
+        this(area, orientation, position, randomEnumValue(SlimeType.class));
+    }
+
+    /**
+     * Moves the player according to the pressed keys, then updates its state and animation.
+     *
+     * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
+     */
+    @Override
+    public void update(float deltaTime) {
+        Keyboard keyboard = getOwnerArea().getKeyboard();
+        moveIfPressed(Orientation.LEFT, keyboard.get(keyBindings.moveKey(Orientation.LEFT)));
+        moveIfPressed(Orientation.UP, keyboard.get(keyBindings.moveKey(Orientation.UP)));
+        moveIfPressed(Orientation.RIGHT, keyboard.get(keyBindings.moveKey(Orientation.RIGHT)));
+        moveIfPressed(Orientation.DOWN, keyboard.get(keyBindings.moveKey(Orientation.DOWN)));
+
+        if (isDisplacementOccurs()) {
+            playerState = PlayerState.WALK;
+        } else {
+            playerState = PlayerState.IDLE;
+        }
+        getCurrentAnimation().update(deltaTime);
+
+        super.update(deltaTime);
+    }
+
+    /**
+     * Draws the animation matching the current state of the player.
+     *
+     * @param canvas (Canvas): drawing target, not null
+     */
+    @Override
+    public void draw(Canvas canvas) {
+        getCurrentAnimation().draw(canvas);
+    }
+
+    /**
+     * Gives the cells occupied by the player.
+     *
+     * @return (List of DiscreteCoordinates): only the main cell of the player
+     */
+    @Override
+    public List<DiscreteCoordinates> getCurrentCells() {
+        return Collections.singletonList(getCurrentMainCellCoordinates());
+    }
+
+    /**
+     * Accepts to have its interactions handled by a visitor.
+     *
+     * @param v                 (AreaInteractionVisitor): the visitor, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
+    @Override
+    public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+        // Nothing to do yet: to be completed with the interactions (section 2.4.2)
+    }
+
+    /**
+     * Makes the player enter an area.
+     *
+     * @param area     (Area): the area to enter, not null
+     * @param position (DiscreteCoordinates): position of the player in this area, not null
+     */
+    public void enterArea(Area area, DiscreteCoordinates position) {
+        area.registerActor(this);
+        area.setViewCandidate(this);
+        setOwnerArea(area);
+        setCurrentPosition(position.toVector());
+        resetMotion();
+    }
+
+    /**
+     * Centers the camera on the player.
+     */
+    public void centerCamera() {
+        getOwnerArea().setViewCandidate(this);
+    }
+
+    /**
+     * Orientates and moves the player in the given orientation if the given button is down.
+     *
+     * @param orientation (Orientation): given orientation, not null
+     * @param b           (Button): button corresponding to the given orientation, not null
+     */
+    private void moveIfPressed(Orientation orientation, Button b) {
+        if (b.isDown()) {
+            if (!isDisplacementOccurs()) {
+                orientate(orientation);
+                move(MOVE_DURATION);
+            }
+        }
+    }
+
+    /**
+     * Gives the animation matching the current state of the player.
+     *
+     * @return (OrientedAnimation): the animation to update and draw, not null
+     */
+    private OrientedAnimation getCurrentAnimation() {
+        if (playerState == PlayerState.IDLE) {
+            return idleAnimation;
+        } else {
+            return walkAnimation;
+        }
+    }
 }
