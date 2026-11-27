@@ -1,5 +1,6 @@
 package ch.epfl.cs107.icslime;
 
+import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
 import ch.epfl.cs107.play.areagame.AreaGame;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
@@ -20,7 +21,8 @@ public final class ICSlime extends AreaGame {
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
-            // TODO: complete
+            createAreas();
+            setCurrentArea("DarkAnteroom",true);
             return true;
         }
         return false;
@@ -28,9 +30,14 @@ public final class ICSlime extends AreaGame {
 
     @Override
     public void update(float deltaTime) {
+        super.update(deltaTime);
         Keyboard keyboard = getWindow().getKeyboard();
 
         // TODO: complete
+    }
+
+    private void createAreas(){
+        addArea(new DarkAnteroom());
     }
 
 }
