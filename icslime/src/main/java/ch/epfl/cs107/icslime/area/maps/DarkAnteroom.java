@@ -1,5 +1,6 @@
 package ch.epfl.cs107.icslime.area.maps;
 
+import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
@@ -27,6 +28,11 @@ public final class DarkAnteroom extends ICSlimeArea {
     protected void createArea() {
         registerActor(new Background(this));
         registerActor(new Foreground(this));
+
+        registerActor(new Coin(this, new DiscreteCoordinates(5, 5)));
+        registerActor(new Coin(this, new DiscreteCoordinates(6, 5), Coin.CoinType.GOLD));
+        registerActor(new Coin(this, new DiscreteCoordinates(5, 6), Coin.CoinType.SILVER));
+        registerActor(new Coin(this, new DiscreteCoordinates(6, 6), Coin.CoinType.BRONZE));
     }
 
     /**

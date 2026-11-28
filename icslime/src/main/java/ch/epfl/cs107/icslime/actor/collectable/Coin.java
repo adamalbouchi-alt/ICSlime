@@ -1,5 +1,6 @@
 package ch.epfl.cs107.icslime.actor.collectable;
 
+import ch.epfl.cs107.icslime.actor.util.Cooldown;
 import ch.epfl.cs107.play.areagame.actor.CollectableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
@@ -7,6 +8,7 @@ import ch.epfl.cs107.play.engine.actor.Animation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.window.Canvas;
 
 import java.util.Collections;
 import java.util.List;
@@ -20,6 +22,13 @@ public class Coin extends CollectableAreaEntity {
 
     /** Duration of the animation of a coin. */
     private final static int ANIMATION_DURATION = 3;
+    private final static float LIFE_TIME =20f;
+    private float timeRemaining=LIFE_TIME;
+    private float soonDeathCoin = LIFE_TIME/5;
+    private int compteur = 0;
+    private static float BLINK_DURATION = 0.125f;
+    private Cooldown cooldown = new Cooldown(BLINK_DURATION);
+
 
     /**
      * Categories of coins.
@@ -120,4 +129,44 @@ public class Coin extends CollectableAreaEntity {
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
 
     }
+
+    @Override
+    public void update(float deltaTime) {
+        super.update(deltaTime);
+        coinLife(deltaTime);
+        animation.update(deltaTime);
+        if (cooldown.ready(deltaTime)){compteur++;}
+        killCoin();
+
+    }
+
+    @Override
+    public void draw(Canvas canvas) {
+        super.draw(canvas);
+        if (isCoinWeak()){
+            if (compteur%2==0){animation.draw(canvas);}
+        }
+        else animation.draw(canvas);
+
+    }
+
+    private void coinLife(float deltaTime){
+        timeRemaining-=deltaTime;
+    }
+    private boolean isCoinWeak(){
+        return timeRemaining<=soonDeathCoin;
+    }
+    private void killCoin(){
+        if (timeRemaining <= 0){
+            this.getOwnerArea().unregisterActor(this);
+        }
+    }
+    public void enterArea(Area area){
+        area.registerActor(this);
+        setOwnerArea(area);
+        setCurrentPosition(getPosition());
+
+
+    }
+
 }
