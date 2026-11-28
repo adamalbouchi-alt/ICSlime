@@ -87,13 +87,5 @@ public final class ICSlime extends AreaGame {
         player = new ICSlimePlayer(area, DOWN, coords);
         player.enterArea(area, coords);
         player.centerCamera();
-         coin1 = new Coin(area, new DiscreteCoordinates(5, 5));
-         coin1.enterArea(area);
-         coin2 = new Coin(area, new DiscreteCoordinates(5, 6));
-        coin2.enterArea(area);
-         coin3 = new Coin(area, new DiscreteCoordinates(6, 5));
-        coin3.enterArea(area);
-         coin4 = new Coin(area, new DiscreteCoordinates(6, 6));
-        coin4.enterArea(area);
     }
 }

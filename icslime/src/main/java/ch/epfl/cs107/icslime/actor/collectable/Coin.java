@@ -22,13 +22,15 @@ public class Coin extends CollectableAreaEntity {
 
     /** Duration of the animation of a coin. */
     private final static int ANIMATION_DURATION = 3;
-    private final static float LIFE_TIME =20f;
-    private float timeRemaining=LIFE_TIME;
-    private float soonDeathCoin = LIFE_TIME/5;
-    private int compteur = 0;
-    private static float BLINK_DURATION = 0.125f;
-    private Cooldown cooldown = new Cooldown(BLINK_DURATION);
 
+    /** Time during which a coin exists, in seconds. */
+    private final static float LIFE_TIME = 20f;
+
+    /** Remaining time, in seconds, under which a coin blinks. */
+    private final static float BLINK_THRESHOLD = LIFE_TIME / 5;
+
+    /** Time between two changes of visibility when blinking, in seconds. */
+    private final static float BLINK_DURATION = 0.125f;
 
     /**
      * Categories of coins.
@@ -54,6 +56,15 @@ public class Coin extends CollectableAreaEntity {
     /** Graphical representation of the coin. */
     private final Animation animation;
 
+    /** Timer giving the rhythm of the blinking. */
+    private final Cooldown blinkCooldown = new Cooldown(BLINK_DURATION);
+
+    /** Time left before the coin disappears, in seconds. */
+    private float timeRemaining = LIFE_TIME;
+
+    /** Indicates whether the coin has to be drawn. */
+    private boolean isVisible = true;
+
     /**
      * Coin constructor with a given category
      *
@@ -77,6 +88,38 @@ public class Coin extends CollectableAreaEntity {
      */
     public Coin(Area area, DiscreteCoordinates position) {
         this(area, position, randomEnumValue(CoinType.class));
+    }
+
+    /**
+     * Updates the remaining time, the animation and the blinking of the coin,
+     * and removes it from its area once its time is over.
+     *
+     * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
+     */
+    @Override
+    public void update(float deltaTime) {
+        super.update(deltaTime);
+        animation.update(deltaTime);
+        timeRemaining -= deltaTime;
+
+        if (isAboutToDisappear() && blinkCooldown.ready(deltaTime)) {
+            isVisible = !isVisible;
+        }
+        if (timeRemaining <= 0) {
+            getOwnerArea().unregisterActor(this);
+        }
+    }
+
+    /**
+     * Draws the coin, except between two blinks.
+     *
+     * @param canvas (Canvas): drawing target, not null
+     */
+    @Override
+    public void draw(Canvas canvas) {
+        if (isVisible) {
+            animation.draw(canvas);
+        }
     }
 
     /**
@@ -127,46 +170,15 @@ public class Coin extends CollectableAreaEntity {
      */
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-
+        // Nothing to do yet: to be completed with the interactions (section 2.4.2)
     }
 
-    @Override
-    public void update(float deltaTime) {
-        super.update(deltaTime);
-        coinLife(deltaTime);
-        animation.update(deltaTime);
-        if (cooldown.ready(deltaTime)){compteur++;}
-        killCoin();
-
+    /**
+     * Indicates whether the remaining time is low enough for the coin to blink.
+     *
+     * @return (boolean): true if the coin has to blink
+     */
+    private boolean isAboutToDisappear() {
+        return timeRemaining <= BLINK_THRESHOLD;
     }
-
-    @Override
-    public void draw(Canvas canvas) {
-        super.draw(canvas);
-        if (isCoinWeak()){
-            if (compteur%2==0){animation.draw(canvas);}
-        }
-        else animation.draw(canvas);
-
-    }
-
-    private void coinLife(float deltaTime){
-        timeRemaining-=deltaTime;
-    }
-    private boolean isCoinWeak(){
-        return timeRemaining<=soonDeathCoin;
-    }
-    private void killCoin(){
-        if (timeRemaining <= 0){
-            this.getOwnerArea().unregisterActor(this);
-        }
-    }
-    public void enterArea(Area area){
-        area.registerActor(this);
-        setOwnerArea(area);
-        setCurrentPosition(getPosition());
-
-
-    }
-
 }
