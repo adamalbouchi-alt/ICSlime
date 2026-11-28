@@ -1,6 +1,7 @@
 package ch.epfl.cs107.icslime.actor.collectable;
 
 import ch.epfl.cs107.icslime.actor.util.Cooldown;
+import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.CollectableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
@@ -41,9 +42,18 @@ public class Coin extends CollectableAreaEntity {
         BRONZE("bronze", 10),
         ;
 
+        /** Name of the image of the category. */
         private final String spriteName;
+
+        /** Value of a coin of the category. */
         private final int value;
 
+        /**
+         * CoinType constructor
+         *
+         * @param spriteName (String): name of the image, not null
+         * @param value      (int): value of a coin, positive
+         */
         CoinType(String spriteName, int value) {
             this.spriteName = spriteName;
             this.value = value;
@@ -170,7 +180,25 @@ public class Coin extends CollectableAreaEntity {
      */
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        // Nothing to do yet: to be completed with the interactions (section 2.4.2)
+        ((ICSlimeInteractionHandler) v).interactWith(this, isCellInteraction);
+    }
+
+    /**
+     * Collects the coin, which removes it from its area.
+     */
+    @Override
+    public void collect() {
+        super.collect();
+        getOwnerArea().unregisterActor(this);
+    }
+
+    /**
+     * Gives the value of the coin.
+     *
+     * @return (int): the value of the category of the coin
+     */
+    public int getCoinValue() {
+        return coinType.value;
     }
 
     /**

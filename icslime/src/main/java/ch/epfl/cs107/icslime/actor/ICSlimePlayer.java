@@ -1,6 +1,10 @@
 package ch.epfl.cs107.icslime.actor;
 
 import ch.epfl.cs107.icslime.KeyBindings;
+import ch.epfl.cs107.icslime.actor.collectable.Coin;
+import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
+import ch.epfl.cs107.play.areagame.actor.Interactable;
+import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
@@ -11,6 +15,7 @@ import ch.epfl.cs107.play.window.Button;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -19,7 +24,7 @@ import static ch.epfl.cs107.icslime.actor.util.RandomGenerator.randomEnumValue;
 /**
  * The main character of the ICSlime game: a slime controlled with the keyboard.
  */
-public class ICSlimePlayer extends ICSlimeCharacter {
+public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
 
     /** Number of frames taken by a move of one cell. */
     private final static int MOVE_DURATION = 6;
@@ -55,6 +60,15 @@ public class ICSlimePlayer extends ICSlimeCharacter {
 
     /** Animation used when the player walks. */
     private final OrientedAnimation walkAnimation;
+
+    /** Maximal wealth of a player. */
+    private final static int MAX_MONEY = 150;
+
+    /** Wealth of the player: the total value of its collected coins, capped. */
+    private int money;
+
+    /** Handler of the interactions of the player. */
+    private final InteractionHandler handler = new InteractionHandler();
 
     /**
      * ICSlimePlayer constructor with a given slime type
@@ -133,6 +147,55 @@ public class ICSlimePlayer extends ICSlimeCharacter {
     }
 
     /**
+     * Gives the cells the player is looking at: the neighbours of its current cells,
+     * in the direction of its orientation.
+     *
+     * @return (List of DiscreteCoordinates): the cells in the field of view of the player
+     */
+    @Override
+    public List<DiscreteCoordinates> getFieldOfViewCells() {
+        List<DiscreteCoordinates> fieldOfViewCells = new ArrayList<>();
+        for (DiscreteCoordinates cell : getCurrentCells()) {
+            DiscreteCoordinates neighbour = cell.jump(getOrientation().toVector());
+            if (!fieldOfViewCells.contains(neighbour)) {
+                fieldOfViewCells.add(neighbour);
+            }
+        }
+        return fieldOfViewCells;
+    }
+
+    /**
+     * Indicates whether the player wants contact interactions.
+     *
+     * @return (boolean): always true
+     */
+    @Override
+    public boolean wantsCellInteraction() {
+        return true;
+    }
+
+    /**
+     * Indicates whether the player wants distance interactions.
+     *
+     * @return (boolean): always true
+     */
+    @Override
+    public boolean wantsViewInteraction() {
+        return true;
+    }
+
+    /**
+     * Interacts with an interactable by letting the handler of the player manage it.
+     *
+     * @param other             (Interactable): the interactable, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
+    @Override
+    public void interactWith(Interactable other, boolean isCellInteraction) {
+        other.acceptInteraction(handler, isCellInteraction);
+    }
+
+    /**
      * Accepts to have its interactions handled by a visitor.
      *
      * @param v                 (AreaInteractionVisitor): the visitor, not null
@@ -140,7 +203,7 @@ public class ICSlimePlayer extends ICSlimeCharacter {
      */
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        // Nothing to do yet: to be completed with the interactions (section 2.4.2)
+        ((ICSlimeInteractionHandler) v).interactWith(this, isCellInteraction);
     }
 
     /**
@@ -189,6 +252,26 @@ public class ICSlimePlayer extends ICSlimeCharacter {
             return idleAnimation;
         } else {
             return walkAnimation;
+        }
+    }
+
+    /**
+     * Specific handler of the interactions of the player.
+     */
+    private class InteractionHandler implements ICSlimeInteractionHandler {
+
+        /**
+         * Collects a coin touched by the player and increases its wealth.
+         *
+         * @param coin              (Coin): the coin, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
+        @Override
+        public void interactWith(Coin coin, boolean isCellInteraction) {
+            if (isCellInteraction) {
+                money = Math.min(money + coin.getCoinValue(), MAX_MONEY);
+                coin.collect();
+            }
         }
     }
 }

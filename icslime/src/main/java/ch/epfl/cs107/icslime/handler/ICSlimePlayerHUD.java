@@ -1,6 +1,7 @@
 package ch.epfl.cs107.icslime.handler;
 
 import ch.epfl.cs107.icslime.actor.FragmentType;
+import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.play.engine.actor.Graphics;
 import ch.epfl.cs107.play.engine.actor.ImageGraphics;
 import ch.epfl.cs107.play.io.ResourcePath;
@@ -63,13 +64,13 @@ public final class ICSlimePlayerHUD implements Graphics {
     private final static int HUD_BAR_HEIGHT_DIVISOR = 100;
     private final static float BAR_BORDER_THICKNESS = .1f;
     private final static float BAR_FILL_THICKNESS = 0.5f;
-    /* TODO: Enlever ce commentaire un fois que ICSlimePlayer est implémenté
+
     private final ICSlimePlayer player;
 
     public ICSlimePlayerHUD(ICSlimePlayer player) {
         this.player = player;
     }
-     */
+
 
     @Override
     public void draw(Canvas canvas) {

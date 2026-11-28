@@ -1,6 +1,6 @@
 package ch.epfl.cs107.icslime.area;
-import ch.epfl.cs107.play.areagame.area.Area;
 
+import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Window;
@@ -38,7 +38,6 @@ public abstract class ICSlimeArea extends Area {
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
-            // The grid must be set before the actors are registered
             setBehavior(new ICSlimeBehavior(window, getTitle()));
             createArea();
             return true;
@@ -49,7 +48,7 @@ public abstract class ICSlimeArea extends Area {
     /**
      * Gives the scale factor of the camera.
      *
-     * @return (float): scale factor, in both the x and y directions
+     * @return (float): the scale factor of the camera in this area
      */
     @Override
     public final float getCameraScaleFactor() {
@@ -57,16 +56,12 @@ public abstract class ICSlimeArea extends Area {
     }
 
     /**
-     * Indicates how the camera frames the area.
+     * Indicates whether the camera follows its view candidate.
      *
-     * @return (boolean): always true, as ICSlime uses a centered view
+     * @return (boolean): always true
      */
     @Override
     public boolean isViewCentered() {
         return true;
     }
 }
-
-
-
-

@@ -1,5 +1,6 @@
 package ch.epfl.cs107.icslime.area;
 
+import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
@@ -40,9 +41,18 @@ public final class ICSlimeBehavior extends AreaBehavior {
         HOLE(0xFFFF0000, true),
         ;
 
+        /** Color of the cell type in the behavior image. */
         final int type;
+
+        /** Indicates whether an entity can walk on this type of cell. */
         final boolean isWalkable;
 
+        /**
+         * ICSlimeCellType constructor
+         *
+         * @param type       (int): RGB value of the cell type
+         * @param isWalkable (boolean): true if the cell can be walked on
+         */
         ICSlimeCellType(int type, boolean isWalkable) {
             this.type = type;
             this.isWalkable = isWalkable;
@@ -133,9 +143,15 @@ public final class ICSlimeBehavior extends AreaBehavior {
             return false;
         }
 
+        /**
+         * Accepts to have its interactions handled by a visitor.
+         *
+         * @param v                 (AreaInteractionVisitor): the visitor, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
         @Override
         public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-            // Nothing to do yet: to be completed with the interactions (section 2.4.2)
+            ((ICSlimeInteractionHandler) v).interactWith(this, isCellInteraction);
         }
     }
 }

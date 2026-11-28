@@ -1,7 +1,6 @@
 package ch.epfl.cs107.icslime;
 
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
-import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
 import ch.epfl.cs107.play.areagame.AreaGame;
@@ -23,11 +22,6 @@ public final class ICSlime extends AreaGame {
 
     /** The main character of the game. */
     private ICSlimePlayer player;
-    private Coin coin1;
-    private Coin coin2;
-    private Coin coin3;
-    private Coin coin4;
-
 
     /**
      * Gives the title of the game.
