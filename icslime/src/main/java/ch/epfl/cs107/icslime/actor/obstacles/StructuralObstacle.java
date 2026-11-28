@@ -1,5 +1,10 @@
 package ch.epfl.cs107.icslime.actor.obstacles;
 
+import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.math.Orientation;
+
 /**
  * A static, decorative obstacle (tree, rock, cactus, igloo, ...) placed on the area grid.
  * <p>
@@ -27,6 +32,14 @@ public final class StructuralObstacle extends Obstacle {
     private final static float FOREGROUND_DEPTH = 1000f;
 
     // TODO: constructeur à implémenter
+    public StructuralObstacle(Area area, DiscreteCoordinates position, Type type){
+        super(area, position, type.width, type.length);
+
+    }
+    @Override
+    public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+        // Nothing to do yet
+    }
 
 
 

@@ -2,6 +2,7 @@ package ch.epfl.cs107.icslime.actor;
 
 import ch.epfl.cs107.icslime.KeyBindings;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
+import ch.epfl.cs107.icslime.actor.obstacles.Stone;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
@@ -17,7 +18,9 @@ import ch.epfl.cs107.play.window.Keyboard;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static ch.epfl.cs107.icslime.actor.util.RandomGenerator.randomEnumValue;
 
@@ -41,13 +44,19 @@ public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
     /** Width and height of the drawing of a slime of one cell. */
     private final static float SIZE = 4f;
 
+    /** Maximal wealth of a player. */
+    private final static int MAX_MONEY = 150;
+
+    /** Time a key has to be held to push a stone, in seconds. */
+    private final static float STONE_HOLD_THRESHOLD = 0.5f;
+
     /** Possible states of the player. */
     private enum PlayerState {
         IDLE, WALK
     }
 
     /** Category of the slime. */
-    private SlimeType slimeType;
+    private final SlimeType slimeType;
 
     /** Current state of the player. */
     private PlayerState playerState = PlayerState.IDLE;
@@ -61,14 +70,17 @@ public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
     /** Animation used when the player walks. */
     private final OrientedAnimation walkAnimation;
 
-    /** Maximal wealth of a player. */
-    private final static int MAX_MONEY = 150;
-
     /** Wealth of the player: the total value of its collected coins, capped. */
     private int money;
 
     /** Handler of the interactions of the player. */
     private final InteractionHandler handler = new InteractionHandler();
+
+    /** For each orientation, time for which its key has been held down, in seconds. */
+    private final Map<Orientation, Float> orientationDownFor = new HashMap<>();
+
+    /** For each orientation, whether its timer has to be reset at the next update. */
+    private final Map<Orientation, Boolean> resetOrientationDownFor = new HashMap<>();
 
     /**
      * ICSlimePlayer constructor with a given slime type
@@ -90,6 +102,11 @@ public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
         walkAnimation = new OrientedAnimation(path + "Walk", ANIMATION_DURATION, this, anchor,
                 slimeType.order(false), WALK_FRAMES, SIZE, SIZE,
                 slimeType.regionSize, slimeType.regionSize, true);
+
+        for (Orientation direction : Orientation.values()) {
+            orientationDownFor.put(direction, 0f);
+            resetOrientationDownFor.put(direction, false);
+        }
     }
 
     /**
@@ -104,7 +121,8 @@ public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
     }
 
     /**
-     * Moves the player according to the pressed keys, then updates its state and animation.
+     * Moves the player according to the pressed keys, then updates its push timers,
+     * its state and its animation.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
@@ -115,6 +133,8 @@ public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
         moveIfPressed(Orientation.UP, keyboard.get(keyBindings.moveKey(Orientation.UP)));
         moveIfPressed(Orientation.RIGHT, keyboard.get(keyBindings.moveKey(Orientation.RIGHT)));
         moveIfPressed(Orientation.DOWN, keyboard.get(keyBindings.moveKey(Orientation.DOWN)));
+
+        updatePushTimers(keyboard, deltaTime);
 
         if (isDisplacementOccurs()) {
             playerState = PlayerState.WALK;
@@ -256,6 +276,45 @@ public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
     }
 
     /**
+     * Updates, for each orientation, the time for which its key has been held down,
+     * after applying the pending reset requests.
+     *
+     * @param keyboard  (Keyboard): keyboard of the game, not null
+     * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
+     */
+    private void updatePushTimers(Keyboard keyboard, float deltaTime) {
+        for (Orientation orientation : Orientation.values()) {
+            if (resetOrientationDownFor.get(orientation)) {
+                orientationDownFor.put(orientation, 0f);
+                resetOrientationDownFor.put(orientation, false);
+            }
+            if (keyboard.get(keyBindings.moveKey(orientation)).isDown()) {
+                orientationDownFor.put(orientation, orientationDownFor.get(orientation) + deltaTime);
+            } else {
+                orientationDownFor.put(orientation, 0f);
+            }
+        }
+    }
+
+    /**
+     * Gives the orientation in which the player has to push to reach a target,
+     * computed from the cell of the player which is the closest to this target.
+     *
+     * @param target (Vector): position of the target, not null
+     * @return (Orientation): the push orientation, or null if the target is not aligned with this cell
+     */
+    private Orientation pushOrientation(Vector target) {
+        Vector shortestPath = null;
+        for (DiscreteCoordinates cell : getCurrentCells()) {
+            Vector path = target.sub(cell.toVector());
+            if (shortestPath == null || path.getLength() < shortestPath.getLength()) {
+                shortestPath = path;
+            }
+        }
+        return Orientation.fromVector(shortestPath);
+    }
+
+    /**
      * Specific handler of the interactions of the player.
      */
     private class InteractionHandler implements ICSlimeInteractionHandler {
@@ -271,6 +330,23 @@ public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
             if (isCellInteraction) {
                 money = Math.min(money + coin.getCoinValue(), MAX_MONEY);
                 coin.collect();
+            }
+        }
+
+        /**
+         * Destroys a stone which the player has pushed long enough, from a distance.
+         *
+         * @param stone             (Stone): the stone, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
+        @Override
+        public void interactWith(Stone stone, boolean isCellInteraction) {
+            if (!isCellInteraction) {
+                Orientation orientation = pushOrientation(stone.getPosition());
+                if (orientationDownFor.get(orientation) >= STONE_HOLD_THRESHOLD) {
+                    stone.destroy();
+                    resetOrientationDownFor.put(orientation, true);
+                }
             }
         }
     }
