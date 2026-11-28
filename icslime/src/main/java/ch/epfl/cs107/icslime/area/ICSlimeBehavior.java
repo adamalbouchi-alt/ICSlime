@@ -42,10 +42,10 @@ public final class ICSlimeBehavior extends AreaBehavior {
         ;
 
         /** Color of the cell type in the behavior image. */
-        final int type;
+        private final int type;
 
         /** Indicates whether an entity can walk on this type of cell. */
-        final boolean isWalkable;
+        private final boolean isWalkable;
 
         /**
          * ICSlimeCellType constructor
@@ -89,7 +89,7 @@ public final class ICSlimeBehavior extends AreaBehavior {
          * @param y    (int): y coordinate of the cell
          * @param type (ICSlimeCellType), not null
          */
-        public ICSlimeCell(int x, int y, ICSlimeCellType type) {
+        private ICSlimeCell(int x, int y, ICSlimeCellType type) {
             super(x, y);
             this.type = type;
         }

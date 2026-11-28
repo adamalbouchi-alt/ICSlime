@@ -17,16 +17,16 @@ import static ch.epfl.cs107.icslime.actor.util.RandomGenerator.randomEnumValue;
 public class Coin extends ICSlimeCollectable {
 
     /** Duration of the animation of a coin. */
-    private final static int ANIMATION_DURATION = 3;
+    private static final int ANIMATION_DURATION = 3;
 
     /** Time during which a coin exists, in seconds. */
-    private final static float LIFE_TIME = 20f;
+    private static final float LIFE_TIME = 20f;
 
     /** Remaining time, in seconds, under which a coin blinks. */
-    private final static float BLINK_THRESHOLD = LIFE_TIME / 5;
+    private static final float BLINK_THRESHOLD = LIFE_TIME / 5;
 
     /** Time between two changes of visibility when blinking, in seconds. */
-    private final static float BLINK_DURATION = 0.125f;
+    private static final float BLINK_DURATION = 0.125f;
 
     /**
      * Categories of coins.
@@ -110,7 +110,7 @@ public class Coin extends ICSlimeCollectable {
         if (isAboutToDisappear() && blinkCooldown.ready(deltaTime)) {
             isVisible = !isVisible;
         }
-        if (timeRemaining <= 0) {
+        if (isExpired()) {
             getOwnerArea().unregisterActor(this);
         }
     }
@@ -125,6 +125,17 @@ public class Coin extends ICSlimeCollectable {
         if (isVisible) {
             animation.draw(canvas);
         }
+    }
+
+    /**
+     * Indicates whether the coin accepts contact interactions: an expired coin, which is
+     * about to leave its area, can no longer be collected.
+     *
+     * @return (boolean): true as long as the time of the coin is not over
+     */
+    @Override
+    public boolean isCellInteractable() {
+        return !isExpired() && super.isCellInteractable();
     }
 
     /**
@@ -145,6 +156,15 @@ public class Coin extends ICSlimeCollectable {
      */
     public int getCoinValue() {
         return coinType.value;
+    }
+
+    /**
+     * Indicates whether the time of the coin is over.
+     *
+     * @return (boolean): true if there is no time left
+     */
+    private boolean isExpired() {
+        return timeRemaining <= 0;
     }
 
     /**

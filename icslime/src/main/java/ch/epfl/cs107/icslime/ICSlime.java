@@ -79,7 +79,6 @@ public final class ICSlime extends AreaGame {
         DiscreteCoordinates coords = area.getPlayerSpawnPosition();
         player = new ICSlimePlayer(area, DOWN, coords);
         player.enterArea(area, coords);
-        player.centerCamera();
     }
 
     /**

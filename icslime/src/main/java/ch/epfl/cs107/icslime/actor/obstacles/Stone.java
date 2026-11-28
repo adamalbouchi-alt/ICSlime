@@ -22,7 +22,7 @@ public final class Stone extends Obstacle {
             this, 306, 306, new Vector(-1f, -1f), 3, false);
 
     /** Indicates whether the stone has been destroyed. */
-    private boolean isDemolished = false;
+    private boolean isDestroyed = false;
 
     /**
      * Stone constructor
@@ -38,7 +38,7 @@ public final class Stone extends Obstacle {
      * Destroys the stone, which starts its explosion.
      */
     public void destroy() {
-        isDemolished = true;
+        isDestroyed = true;
     }
 
     /**
@@ -49,7 +49,7 @@ public final class Stone extends Obstacle {
     @Override
     public void update(float deltaTime) {
         super.update(deltaTime);
-        if (isDemolished) {
+        if (isDestroyed) {
             explosionAnimation.update(deltaTime);
             if (explosionAnimation.isCompleted()) {
                 getOwnerArea().unregisterActor(this);
@@ -64,7 +64,7 @@ public final class Stone extends Obstacle {
      */
     @Override
     public void draw(Canvas canvas) {
-        if (isDemolished) {
+        if (isDestroyed) {
             explosionAnimation.draw(canvas);
         } else {
             sprite.draw(canvas);
@@ -78,7 +78,7 @@ public final class Stone extends Obstacle {
      */
     @Override
     public boolean takeCellSpace() {
-        return !isDemolished && super.takeCellSpace();
+        return !isDestroyed && super.takeCellSpace();
     }
 
     /**

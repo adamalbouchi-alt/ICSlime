@@ -30,25 +30,25 @@ import static ch.epfl.cs107.icslime.actor.util.RandomGenerator.randomEnumValue;
 public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
 
     /** Number of frames taken by a move of one cell. */
-    private final static int MOVE_DURATION = 6;
+    private static final int MOVE_DURATION = 6;
 
     /** Duration of the animations of the player. */
-    private final static int ANIMATION_DURATION = 4;
+    private static final int ANIMATION_DURATION = 4;
 
     /** Number of images of the idle animation. */
-    private final static int IDLE_FRAMES = 6;
+    private static final int IDLE_FRAMES = 6;
 
     /** Number of images of the walking animation. */
-    private final static int WALK_FRAMES = 8;
+    private static final int WALK_FRAMES = 8;
 
     /** Width and height of the drawing of a slime of one cell. */
-    private final static float SIZE = 4f;
+    private static final float SIZE = 4f;
 
     /** Maximal wealth of a player. */
-    private final static int MAX_MONEY = 150;
+    private static final int MAX_MONEY = 150;
 
     /** Time a key has to be held to push a stone, in seconds. */
-    private final static float STONE_HOLD_THRESHOLD = 0.5f;
+    private static final float STONE_HOLD_THRESHOLD = 0.5f;
 
     /** Possible states of the player. */
     private enum PlayerState {
@@ -129,10 +129,9 @@ public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
     @Override
     public void update(float deltaTime) {
         Keyboard keyboard = getOwnerArea().getKeyboard();
-        moveIfPressed(Orientation.LEFT, keyboard.get(keyBindings.moveKey(Orientation.LEFT)));
-        moveIfPressed(Orientation.UP, keyboard.get(keyBindings.moveKey(Orientation.UP)));
-        moveIfPressed(Orientation.RIGHT, keyboard.get(keyBindings.moveKey(Orientation.RIGHT)));
-        moveIfPressed(Orientation.DOWN, keyboard.get(keyBindings.moveKey(Orientation.DOWN)));
+        for (Orientation orientation : Orientation.values()) {
+            moveIfPressed(orientation, keyboard.get(keyBindings.moveKey(orientation)));
+        }
 
         updatePushTimers(keyboard, deltaTime);
 
@@ -227,7 +226,7 @@ public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
     }
 
     /**
-     * Makes the player enter an area.
+     * Makes the player enter an area, and makes the camera follow it.
      *
      * @param area     (Area): the area to enter, not null
      * @param position (DiscreteCoordinates): position of the player in this area, not null
@@ -238,13 +237,6 @@ public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
         setOwnerArea(area);
         setCurrentPosition(position.toVector());
         resetMotion();
-    }
-
-    /**
-     * Centers the camera on the player.
-     */
-    public void centerCamera() {
-        getOwnerArea().setViewCandidate(this);
     }
 
     /**
