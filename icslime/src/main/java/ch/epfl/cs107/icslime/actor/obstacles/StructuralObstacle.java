@@ -3,7 +3,6 @@ package ch.epfl.cs107.icslime.actor.obstacles;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
-import ch.epfl.cs107.play.math.Orientation;
 
 /**
  * A static, decorative obstacle (tree, rock, cactus, igloo, ...) placed on the area grid.
@@ -32,10 +31,23 @@ public final class StructuralObstacle extends Obstacle {
     private final static float FOREGROUND_DEPTH = 1000f;
 
     // TODO: constructeur à implémenter
-    public StructuralObstacle(Area area, DiscreteCoordinates position, Type type){
+    /**
+     * StructuralObstacle constructor
+     *
+     * @param area     (Area): owner area, not null
+     * @param position (DiscreteCoordinates): position of the main cell, not null
+     * @param type     (Type): kind of structure, not null
+     */
+    public StructuralObstacle(Area area, DiscreteCoordinates position, Type type) {
         super(area, position, type.width, type.length);
-
     }
+
+    /**
+     * Accepts to have its interactions handled by a visitor.
+     *
+     * @param v                 (AreaInteractionVisitor): the visitor, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         // Nothing to do yet
@@ -319,17 +331,17 @@ public final class StructuralObstacle extends Obstacle {
             return length;
         }
 
-    /**
-     * Rendering parameters of one sprite variant.
-     * <p>
-     * The anchor is the offset of the sprite
-     * relative to the main cell of the obstacle, used to align the picture with the grid.
-     *
-     * Paramètres d'affichage d'une variante de sprite.
+        /**
+         * Rendering parameters of one sprite variant.
+         * <p>
+         * The anchor is the offset of the sprite
+         * relative to the main cell of the obstacle, used to align the picture with the grid.
+         *
+         * Paramètres d'affichage d'une variante de sprite.
          * <p>
          * L'ancre est le décalage du sprite
          * par rapport à la cellule principale de l'obstacle, utilisée pour aligner l'image sur la grille.
-     */
+         */
         private static final class SpriteConfig {
             private final float width;
             private final float height;

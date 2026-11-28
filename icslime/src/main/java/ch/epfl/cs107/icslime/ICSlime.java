@@ -51,7 +51,7 @@ public final class ICSlime extends AreaGame {
     }
 
     /**
-     * Updates the game, and therefore its current area.
+     * Updates the game, and therefore its current area, then resets the game if requested.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
@@ -59,8 +59,7 @@ public final class ICSlime extends AreaGame {
     public void update(float deltaTime) {
         super.update(deltaTime);
         Keyboard keyboard = getWindow().getKeyboard();
-
-        // TODO: reset of the game (section 2.6)
+        resetIfPressed(keyboard);
     }
 
     /**
@@ -81,5 +80,16 @@ public final class ICSlime extends AreaGame {
         player = new ICSlimePlayer(area, DOWN, coords);
         player.enterArea(area, coords);
         player.centerCamera();
+    }
+
+    /**
+     * Restarts the game, as at its first launch, when the reset key is pressed.
+     *
+     * @param keyboard (Keyboard): keyboard of the game, not null
+     */
+    private void resetIfPressed(Keyboard keyboard) {
+        if (keyboard.get(RESET_GAME).isPressed()) {
+            begin(getWindow(), getFileSystem());
+        }
     }
 }
