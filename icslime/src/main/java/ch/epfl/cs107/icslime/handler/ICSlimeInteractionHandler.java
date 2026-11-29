@@ -1,5 +1,6 @@
 package ch.epfl.cs107.icslime.handler;
 
+import ch.epfl.cs107.icslime.actor.FragmentProjectile;
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.actor.collectable.Fragment;
@@ -65,5 +66,14 @@ public interface ICSlimeInteractionHandler extends AreaInteractionVisitor {
      * @param isCellInteraction (boolean): true for a contact interaction
      */
     default void interactWith(Block block, boolean isCellInteraction) {
+    }
+
+    /**
+     * Handles an interaction with a fragment projectile.
+     *
+     * @param projectile        (FragmentProjectile): the projectile, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
+    default void interactWith(FragmentProjectile projectile, boolean isCellInteraction) {
     }
 }

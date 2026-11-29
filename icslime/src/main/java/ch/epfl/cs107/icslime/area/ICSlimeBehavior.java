@@ -1,5 +1,6 @@
 package ch.epfl.cs107.icslime.area;
 
+import ch.epfl.cs107.icslime.actor.SoftBody;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
@@ -107,7 +108,7 @@ public final class ICSlimeBehavior extends AreaBehavior {
 
         /**
          * Indicates whether an entity can enter this cell: the cell must be walkable,
-         * and two entities taking cell space cannot share it.
+         * and two entities taking cell space cannot share it, unless both are soft bodies.
          *
          * @param entity (Interactable): the entity which wants to enter, not null
          * @return (boolean): true if the entity can enter
@@ -116,7 +117,8 @@ public final class ICSlimeBehavior extends AreaBehavior {
         protected boolean canEnter(Interactable entity) {
             boolean isOccupied = false;
             for (Interactable occupant : entities) {
-                if (occupant.takeCellSpace()) {
+                boolean bothSoft = entity instanceof SoftBody && occupant instanceof SoftBody;
+                if (occupant.takeCellSpace() && !bothSoft) {
                     isOccupied = true;
                 }
             }
