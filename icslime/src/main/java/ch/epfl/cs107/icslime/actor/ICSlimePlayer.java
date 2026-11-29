@@ -20,7 +20,6 @@ import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -135,6 +134,9 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
      */
     @Override
     public void update(float deltaTime) {
+        if (!isDisplacementOccurs()) {
+            updateSize();
+        }
         Keyboard keyboard = getOwnerArea().getKeyboard();
         for (Orientation orientation : Orientation.values()) {
             moveIfPressed(orientation, keyboard.get(keyBindings.moveKey(orientation)));
@@ -164,27 +166,18 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /**
-     * Gives the cells occupied by the player.
-     *
-     * @return (List of DiscreteCoordinates): only the main cell of the player
-     */
-    @Override
-    public List<DiscreteCoordinates> getCurrentCells() {
-        return Collections.singletonList(getCurrentMainCellCoordinates());
-    }
-
-    /**
      * Gives the cells the player is looking at: the neighbours of its current cells,
-     * in the direction of its orientation.
+     * in the direction of its orientation, which it does not already occupy.
      *
      * @return (List of DiscreteCoordinates): the cells in the field of view of the player
      */
     @Override
     public List<DiscreteCoordinates> getFieldOfViewCells() {
         List<DiscreteCoordinates> fieldOfViewCells = new ArrayList<>();
-        for (DiscreteCoordinates cell : getCurrentCells()) {
+        List<DiscreteCoordinates> currentCells = getCurrentCells();
+        for (DiscreteCoordinates cell : currentCells) {
             DiscreteCoordinates neighbour = cell.jump(getOrientation().toVector());
-            if (!fieldOfViewCells.contains(neighbour)) {
+            if (!currentCells.contains(neighbour) && !fieldOfViewCells.contains(neighbour)) {
                 fieldOfViewCells.add(neighbour);
             }
         }
@@ -324,6 +317,22 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /**
+     * Resizes and shifts the animations of the player according to its current size.
+     */
+    @Override
+    protected void updateVisual() {
+        float imageWidth = getCurrentWidth() * SIZE;
+        float imageLength = getCurrentLength() * SIZE;
+        Vector anchor = new Vector(-1.5f, -1.5f).mul(getCurrentWidth(), getCurrentLength());
+        idleAnimation.setAnchor(anchor);
+        idleAnimation.setHeight(imageLength);
+        idleAnimation.setWidth(imageWidth);
+        walkAnimation.setAnchor(anchor);
+        walkAnimation.setWidth(imageWidth);
+        walkAnimation.setHeight(imageLength);
+    }
+
+    /**
      * Specific handler of the interactions of the player.
      */
     private class InteractionHandler implements ICSlimeInteractionHandler {
@@ -369,6 +378,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
         public void interactWith(Fragment fragment, boolean isCellInteraction) {
             if (isCellInteraction) {
                 fragment.collect();
+                addFragment(fragment.getType());
             }
         }
     }
