@@ -49,9 +49,21 @@ public interface ICSlimeInteractionHandler extends AreaInteractionVisitor {
     default void interactWith(Stone stone, boolean isCellInteraction) {
     }
 
+    /**
+     * Handles an interaction with a fragment.
+     *
+     * @param fragment          (Fragment): the fragment, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
     default void interactWith(Fragment fragment, boolean isCellInteraction) {
     }
 
+    /**
+     * Handles an interaction with a block.
+     *
+     * @param block             (Block): the block, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
     default void interactWith(Block block, boolean isCellInteraction) {
     }
 }

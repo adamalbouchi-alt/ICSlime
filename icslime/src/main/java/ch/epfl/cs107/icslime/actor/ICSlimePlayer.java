@@ -4,6 +4,7 @@ import ch.epfl.cs107.icslime.KeyBindings;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.actor.obstacles.Stone;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
+import ch.epfl.cs107.icslime.handler.ICSlimePlayerHUD;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
@@ -45,10 +46,13 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     private static final float SIZE = 4f;
 
     /** Maximal wealth of a player. */
-    private static final int MAX_MONEY = 150;
+    public static final int MAX_MONEY = 150;
 
     /** Time a key has to be held to push a stone, in seconds. */
     private static final float STONE_HOLD_THRESHOLD = 0.5f;
+
+    /** Display of the fragments and the wealth of the player. */
+    private final ICSlimePlayerHUD hud;
 
     /** Possible states of the player. */
     private enum PlayerState {
@@ -107,6 +111,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
             orientationDownFor.put(direction, 0f);
             resetOrientationDownFor.put(direction, false);
         }
+        hud = new ICSlimePlayerHUD(this);
     }
 
     /**
@@ -153,6 +158,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     @Override
     public void draw(Canvas canvas) {
         getCurrentAnimation().draw(canvas);
+        hud.draw(canvas);
     }
 
     /**
@@ -305,7 +311,13 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
         }
         return Orientation.fromVector(shortestPath);
     }
-    public int getMoney(){
+
+    /**
+     * Gives the wealth of the player.
+     *
+     * @return (int): the wealth, between 0 and MAX_MONEY
+     */
+    public int getMoney() {
         return money;
     }
 
