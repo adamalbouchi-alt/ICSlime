@@ -27,7 +27,7 @@ import static ch.epfl.cs107.icslime.actor.util.RandomGenerator.randomEnumValue;
 /**
  * The main character of the ICSlime game: a slime controlled with the keyboard.
  */
-public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
+public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
 
     /** Number of frames taken by a move of one cell. */
     private static final int MOVE_DURATION = 6;
@@ -304,6 +304,9 @@ public class ICSlimePlayer extends ICSlimeCharacter implements Interactor {
             }
         }
         return Orientation.fromVector(shortestPath);
+    }
+    public int getMoney(){
+        return money;
     }
 
     /**

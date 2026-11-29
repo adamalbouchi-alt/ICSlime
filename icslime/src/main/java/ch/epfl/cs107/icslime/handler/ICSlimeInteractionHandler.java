@@ -2,6 +2,8 @@ package ch.epfl.cs107.icslime.handler;
 
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
+import ch.epfl.cs107.icslime.actor.collectable.Fragment;
+import ch.epfl.cs107.icslime.actor.obstacles.Block;
 import ch.epfl.cs107.icslime.actor.obstacles.Stone;
 import ch.epfl.cs107.icslime.area.ICSlimeBehavior;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
@@ -45,5 +47,11 @@ public interface ICSlimeInteractionHandler extends AreaInteractionVisitor {
      * @param isCellInteraction (boolean): true for a contact interaction
      */
     default void interactWith(Stone stone, boolean isCellInteraction) {
+    }
+
+    default void interactWith(Fragment fragment, boolean isCellInteraction) {
+    }
+
+    default void interactWith(Block block, boolean isCellInteraction) {
     }
 }
