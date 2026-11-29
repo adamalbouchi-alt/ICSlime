@@ -74,7 +74,6 @@ public final class ICSlimePlayerHUD implements Graphics {
 
     @Override
     public void draw(Canvas canvas) {
-        /* TODO: Enlever ce commentaire un fois que player.getMoney() et MAX_MONEY sont implémentés
         double width = canvas.getTransform().getX().getX();
         double height = canvas.getTransform().getY().getY();
         double ratio = canvas.getWidth() / (double) canvas.getHeight();
@@ -109,12 +108,10 @@ public final class ICSlimePlayerHUD implements Graphics {
                 new Vector(rectangleWidth, rectangleHeight),
                 new Vector(startX, rectangleHeight)
         )), Transform.I.translated(dx, dy), Color.YELLOW, null, 0, BAR_FILL_THICKNESS, GRAPHIC_DEPTH);
-         */
     }
 
     private void drawFragment(FragmentType type, double width, double height,
                               Vector hudAnchor, Canvas canvas) {
-        /* TODO: Enlever ce commentaire un fois que player.getFragmentsCount est implémenté
         double fragmentRawY;
         var fragmentFileName = "icslime/fragment/" + switch (type) {
             case RED -> {
@@ -143,7 +140,5 @@ public final class ICSlimePlayerHUD implements Graphics {
                     hudAnchor.add(new Vector(f * spacing - dw, fragmentRawY * height + dh)), 1, GRAPHIC_DEPTH);
             image.draw(canvas);
         }
-         */
-
     }
 }
