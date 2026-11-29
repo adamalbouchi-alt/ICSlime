@@ -2,6 +2,8 @@ package ch.epfl.cs107.icslime.actor;
 
 import ch.epfl.cs107.icslime.KeyBindings;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
+import ch.epfl.cs107.icslime.actor.collectable.Fragment;
+import ch.epfl.cs107.icslime.actor.obstacles.Block;
 import ch.epfl.cs107.icslime.actor.obstacles.Stone;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
@@ -342,6 +344,19 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
                     stone.destroy();
                     resetOrientationDownFor.put(orientation, true);
                 }
+            }
+        }
+
+        /**
+         * Collects a fragment touched by the player.
+         *
+         * @param fragment          (Fragment): the fragment, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
+        @Override
+        public void interactWith(Fragment fragment, boolean isCellInteraction) {
+            if (isCellInteraction) {
+                fragment.collect();
             }
         }
     }
