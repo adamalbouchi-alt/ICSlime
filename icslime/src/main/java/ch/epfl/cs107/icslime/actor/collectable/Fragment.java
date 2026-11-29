@@ -74,4 +74,13 @@ public class Fragment extends ICSlimeCollectable {
     public void draw(Canvas canvas) {
         animation.draw(canvas);
     }
+
+    /**
+     * Gives the type of the fragment.
+     *
+     * @return (FragmentType): the type, not null
+     */
+    public FragmentType getType() {
+        return type;
+    }
 }

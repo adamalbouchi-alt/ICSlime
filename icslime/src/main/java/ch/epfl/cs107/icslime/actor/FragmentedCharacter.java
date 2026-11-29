@@ -4,7 +4,9 @@ import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -17,6 +19,12 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
 
     /** Number of fragments of each type owned by the character. */
     private final Map<FragmentType, Integer> fragmentCollection = new HashMap<>();
+
+    /** Current width of the character, in cells. */
+    private int currentWidth = 1;
+
+    /** Current length of the character, in cells. */
+    private int currentLength = 1;
 
     /**
      * Creates a character with one blue fragment, one green fragment and the given number of red ones.
@@ -76,5 +84,106 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
      */
     public int getFragmentsCount(FragmentType type) {
         return fragmentCollection.get(type);
+    }
+
+    /**
+     * Gives the cells occupied by the character: a rectangle of currentWidth x currentLength
+     * cells whose bottom-left corner is the main cell.
+     *
+     * @return (List of DiscreteCoordinates): the occupied cells
+     */
+    @Override
+    public List<DiscreteCoordinates> getCurrentCells() {
+        List<DiscreteCoordinates> cells = new ArrayList<>();
+        for (int w = 0; w < currentWidth; w++) {
+            for (int h = 0; h < currentLength; h++) {
+                cells.add(getCurrentMainCellCoordinates().jump(w, h));
+            }
+        }
+        return cells;
+    }
+
+    /**
+     * Tries to grow the character by one column on its right.
+     *
+     * @return (boolean): true if the character has grown, false if the new cells cannot be entered
+     */
+    private boolean tryGrowWidth() {
+        List<DiscreteCoordinates> newCells = new ArrayList<>();
+        for (int h = 0; h < currentLength; h++) {
+            newCells.add(getCurrentMainCellCoordinates().jump(currentWidth, h));
+        }
+        if (!getOwnerArea().canEnterAreaCells(this, newCells)) {
+            return false;
+        }
+        getOwnerArea().enterAreaCells(this, newCells);
+        currentWidth++;
+        return true;
+    }
+
+    /**
+     * Tries to grow the character by one row above it.
+     *
+     * @return (boolean): true if the character has grown, false if the new cells cannot be entered
+     */
+    private boolean tryGrowLength() {
+        List<DiscreteCoordinates> newCells = new ArrayList<>();
+        for (int w = 0; w < currentWidth; w++) {
+            newCells.add(getCurrentMainCellCoordinates().jump(w, currentLength));
+        }
+        if (!getOwnerArea().canEnterAreaCells(this, newCells)) {
+            return false;
+        }
+        getOwnerArea().enterAreaCells(this, newCells);
+        currentLength++;
+        return true;
+    }
+
+    /**
+     * Updates the size of the character according to its green and blue fragments.
+     * The character grows by at most one column or one row at each call.
+     */
+    protected void updateSize() {
+        int widthGap = getFragmentsCount(FragmentType.GREEN) - currentWidth;
+        int lengthGap = getFragmentsCount(FragmentType.BLUE) - currentLength;
+        if (widthGap < 0 || lengthGap < 0) {
+            // Shrinking remains to be handled (section 3.4.2).
+            return;
+        }
+        if (lengthGap >= widthGap) {
+            if (lengthGap > 0) {
+                if (!tryGrowLength() && widthGap > 0) {
+                    tryGrowWidth();
+                }
+            }
+        } else {
+            if (!tryGrowWidth() && lengthGap > 0) {
+                tryGrowLength();
+            }
+        }
+        updateVisual();
+    }
+
+    /**
+     * Adapts the drawing of the character to its current size.
+     */
+    protected abstract void updateVisual();
+
+    /**
+     * Gives the current length of the character.
+     *
+     * @return (int): the length, in cells
+     */
+    protected int getCurrentLength() {
+        return currentLength;
+    }
+
+    /**
+     * Gives the current width of the character.
+     *
+     * @return (int): the width, in cells
+     */
+    protected int getCurrentWidth() {
+        return currentWidth;
     }
 }
