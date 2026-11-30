@@ -20,6 +20,7 @@ import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -150,6 +151,12 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
             playerState = PlayerState.IDLE;
         }
         getCurrentAnimation().update(deltaTime);
+
+        for (FragmentType type : FragmentType.values()) {
+            if (keyboard.get(keyBindings.throwKey(type)).isPressed()) {
+                throwFragment(type);
+            }
+        }
 
         super.update(deltaTime);
     }
@@ -330,6 +337,24 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
         walkAnimation.setAnchor(anchor);
         walkAnimation.setWidth(imageWidth);
         walkAnimation.setHeight(imageLength);
+    }
+
+    /**
+     * Throws a fragment of the given type from the first cell of the field of view which the projectile
+     * can enter. Nothing happens if there is no such cell, or if only one fragment of this type remains.
+     *
+     * @param type (FragmentType): type of the fragment to throw, not null
+     */
+    private void throwFragment(FragmentType type) {
+        for (DiscreteCoordinates cell : getFieldOfViewCells()) {
+            FragmentProjectile projectile = new FragmentProjectile(getOwnerArea(), getOrientation(), cell, type);
+            if (getOwnerArea().canEnterAreaCells(projectile, Collections.singletonList(cell))) {
+                if (removeFragment(type)) {
+                    getOwnerArea().registerActor(projectile);
+                }
+                return;
+            }
+        }
     }
 
     /**
