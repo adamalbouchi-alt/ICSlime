@@ -53,9 +53,6 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     /** Time a key has to be held to push a stone, in seconds. */
     private static final float STONE_HOLD_THRESHOLD = 0.5f;
 
-    /** Display of the fragments and the wealth of the player. */
-    private final ICSlimePlayerHUD hud;
-
     /**
      * Time for which a direction key has to be held down to push a block, in seconds.
      */
@@ -80,6 +77,9 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
 
     /** Animation used when the player walks. */
     private final OrientedAnimation walkAnimation;
+
+    /** Display of the fragments and the wealth of the player. */
+    private final ICSlimePlayerHUD hud;
 
     /** Wealth of the player: the total value of its collected coins, capped. */
     private int money;

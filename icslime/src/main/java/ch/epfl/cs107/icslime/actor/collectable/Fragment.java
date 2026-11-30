@@ -16,7 +16,10 @@ import static ch.epfl.cs107.icslime.actor.util.RandomGenerator.randomEnumValue;
  */
 public class Fragment extends ICSlimeCollectable {
 
+    /** Type of the fragment. */
     private final FragmentType type;
+
+    /** Graphical representation of the fragment. */
     private final Animation animation;
 
     /**

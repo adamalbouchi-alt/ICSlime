@@ -104,6 +104,20 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
     }
 
     /**
+     * Tries to occupy additional cells.
+     *
+     * @param newCells (List of DiscreteCoordinates): the cells to enter, not null
+     * @return (boolean): true if the character has entered all these cells
+     */
+    private boolean tryEnter(List<DiscreteCoordinates> newCells) {
+        if (!getOwnerArea().canEnterAreaCells(this, newCells)) {
+            return false;
+        }
+        getOwnerArea().enterAreaCells(this, newCells);
+        return true;
+    }
+
+    /**
      * Tries to grow the character by one column on its right.
      *
      * @return (boolean): true if the character has grown, false if the new cells cannot be entered
@@ -113,10 +127,9 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
         for (int h = 0; h < currentLength; h++) {
             newCells.add(getCurrentMainCellCoordinates().jump(currentWidth, h));
         }
-        if (!getOwnerArea().canEnterAreaCells(this, newCells)) {
+        if (!tryEnter(newCells)) {
             return false;
         }
-        getOwnerArea().enterAreaCells(this, newCells);
         currentWidth++;
         return true;
     }
@@ -131,10 +144,9 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
         for (int w = 0; w < currentWidth; w++) {
             newCells.add(getCurrentMainCellCoordinates().jump(w, currentLength));
         }
-        if (!getOwnerArea().canEnterAreaCells(this, newCells)) {
+        if (!tryEnter(newCells)) {
             return false;
         }
-        getOwnerArea().enterAreaCells(this, newCells);
         currentLength++;
         return true;
     }

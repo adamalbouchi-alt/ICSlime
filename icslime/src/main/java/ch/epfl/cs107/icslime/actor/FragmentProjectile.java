@@ -19,10 +19,16 @@ import java.util.List;
  */
 public class FragmentProjectile extends MovableAreaEntity implements SoftBody {
 
+    /** Number of frames taken by a move of one cell. */
     private static final int MOVE_DURATION = 8;
 
+    /** Graphical representation of the projectile. */
     private final Animation animation;
+
+    /** Type of the thrown fragment. */
     private final FragmentType fragmentType;
+
+    /** Indicates whether the projectile is stopped, in which case it no longer moves. */
     private boolean stopped;
 
     /**
