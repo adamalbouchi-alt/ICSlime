@@ -55,6 +55,11 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     /** Display of the fragments and the wealth of the player. */
     private final ICSlimePlayerHUD hud;
 
+    /**
+     * Time for which a direction key has to be held down to push a block, in seconds.
+     */
+    private static final float BLOCK_HOLD_THRESHOLD = 0.5f;
+
     /** Possible states of the player. */
     private enum PlayerState {
         IDLE, WALK
@@ -333,6 +338,21 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /**
+     * Gives the strength with which the player pushes in a direction:
+     * its number of green fragments horizontally, of blue fragments vertically.
+     *
+     * @param orientation (Orientation): direction of the push, not null
+     * @return (int): the strength of the push
+     */
+    private int pushForce(Orientation orientation) {
+        if (orientation.toVector().y == 0) {
+            return getFragmentsCount(FragmentType.GREEN);
+        } else {
+            return getFragmentsCount(FragmentType.BLUE);
+        }
+    }
+
+    /**
      * Specific handler of the interactions of the player.
      */
     private class InteractionHandler implements ICSlimeInteractionHandler {
@@ -379,6 +399,23 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
             if (isCellInteraction) {
                 fragment.collect();
                 addFragment(fragment.getType());
+            }
+        }
+
+        /**
+         * Pushes a block which the player has pushed long enough, from a distance.
+         *
+         * @param block             (Block): the block, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
+        @Override
+        public void interactWith(Block block, boolean isCellInteraction) {
+            if (!isCellInteraction) {
+                Orientation orientation = pushOrientation(block.getPosition());
+                if (orientationDownFor.get(orientation) >= BLOCK_HOLD_THRESHOLD) {
+                    block.push(orientation, pushForce(orientation));
+                    resetOrientationDownFor.put(orientation, true);
+                }
             }
         }
     }
