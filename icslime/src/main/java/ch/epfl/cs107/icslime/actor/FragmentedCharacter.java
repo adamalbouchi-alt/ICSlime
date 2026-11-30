@@ -141,27 +141,48 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
 
     /**
      * Updates the size of the character according to its green and blue fragments.
-     * The character grows by at most one column or one row at each call.
+     * If one of its dimensions exceeds the matching number of fragments, the character shrinks.
+     * Otherwise it grows by at most one column or one row at each call.
      */
     protected void updateSize() {
         int widthGap = getFragmentsCount(FragmentType.GREEN) - currentWidth;
         int lengthGap = getFragmentsCount(FragmentType.BLUE) - currentLength;
         if (widthGap < 0 || lengthGap < 0) {
-            // Shrinking remains to be handled (section 3.4.2).
-            return;
-        }
-        if (lengthGap >= widthGap) {
-            if (lengthGap > 0) {
-                if (!tryGrowLength() && widthGap > 0) {
-                    tryGrowWidth();
-                }
-            }
+            shrink();
         } else {
-            if (!tryGrowWidth() && lengthGap > 0) {
-                tryGrowLength();
+            if (lengthGap >= widthGap) {
+                if (lengthGap > 0) {
+                    if (!tryGrowLength() && widthGap > 0) {
+                        tryGrowWidth();
+                    }
+                }
+            } else {
+                if (!tryGrowWidth() && lengthGap > 0) {
+                    tryGrowLength();
+                }
             }
         }
         updateVisual();
+    }
+
+    /**
+     * Frees the cells which exceed the size allowed by the green and blue fragments.
+     * The size does not change if the area does not let the character leave these cells.
+     */
+    private void shrink() {
+        List<DiscreteCoordinates> cellsToLeave = getCurrentCells();
+        int newWidth = Math.min(currentWidth, getFragmentsCount(FragmentType.GREEN));
+        int newLength = Math.min(currentLength, getFragmentsCount(FragmentType.BLUE));
+        for (int w = 0; w < newWidth; w++) {
+            for (int h = 0; h < newLength; h++) {
+                cellsToLeave.remove(getCurrentMainCellCoordinates().jump(w, h));
+            }
+        }
+        if (getOwnerArea().canLeaveAreaCells(this, cellsToLeave)) {
+            getOwnerArea().leaveAreaCells(this, cellsToLeave);
+            currentLength = newLength;
+            currentWidth = newWidth;
+        }
     }
 
     /**
