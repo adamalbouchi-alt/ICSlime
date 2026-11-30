@@ -16,6 +16,25 @@ public abstract class ICSlimeArea extends Area {
     /** Scale factor of the camera used by this area. */
     private float cameraScaleFactor = DEFAULT_SCALE_FACTOR;
 
+    /** Way of generating the grid of the area, null if the grid comes from an image. */
+    private final GenerationMode mode;
+
+    /**
+     * Creates an area whose grid is built from its behavior image.
+     */
+    protected ICSlimeArea() {
+        this(null);
+    }
+
+    /**
+     * Creates an area with a given way of generating its grid.
+     *
+     * @param mode (GenerationMode): generation mode, null to build the grid from the behavior image
+     */
+    protected ICSlimeArea(GenerationMode mode) {
+        this.mode = mode;
+    }
+
     /**
      * Area specific callback to register the actors of the area.
      */

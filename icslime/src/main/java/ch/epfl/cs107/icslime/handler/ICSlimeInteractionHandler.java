@@ -1,7 +1,10 @@
 package ch.epfl.cs107.icslime.handler;
 
+import ch.epfl.cs107.icslime.actor.Door;
 import ch.epfl.cs107.icslime.actor.FragmentProjectile;
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
+import ch.epfl.cs107.icslime.actor.PressurePlate;
+import ch.epfl.cs107.icslime.actor.Teleporter;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.actor.collectable.Fragment;
 import ch.epfl.cs107.icslime.actor.obstacles.Block;
@@ -75,5 +78,32 @@ public interface ICSlimeInteractionHandler extends AreaInteractionVisitor {
      * @param isCellInteraction (boolean): true for a contact interaction
      */
     default void interactWith(FragmentProjectile projectile, boolean isCellInteraction) {
+    }
+
+    /**
+     * Handles an interaction with a door.
+     *
+     * @param door              (Door): the door, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
+    default void interactWith(Door door, boolean isCellInteraction) {
+    }
+
+    /**
+     * Handles an interaction with a teleporter.
+     *
+     * @param teleporter        (Teleporter): the teleporter, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
+    default void interactWith(Teleporter teleporter, boolean isCellInteraction) {
+    }
+
+    /**
+     * Handles an interaction with a pressure plate.
+     *
+     * @param plate             (PressurePlate): the pressure plate, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
+    default void interactWith(PressurePlate plate, boolean isCellInteraction) {
     }
 }
