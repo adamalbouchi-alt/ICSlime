@@ -111,4 +111,22 @@ public class Door extends AreaEntity {
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICSlimeInteractionHandler) v).interactWith(this, isCellInteraction);
     }
+
+    /**
+     * Gives the title of the destination area.
+     *
+     * @return (String): the title of the destination area, not null
+     */
+    public String getDestination() {
+        return destination;
+    }
+
+    /**
+     * Gives the arrival position in the destination area.
+     *
+     * @return (DiscreteCoordinates): the arrival position, not null
+     */
+    public DiscreteCoordinates getArrival() {
+        return arrival;
+    }
 }
