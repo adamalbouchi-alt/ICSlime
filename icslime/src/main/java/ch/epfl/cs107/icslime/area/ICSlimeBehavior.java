@@ -1,8 +1,10 @@
 package ch.epfl.cs107.icslime.area;
 
 import ch.epfl.cs107.icslime.actor.SoftBody;
+import ch.epfl.cs107.icslime.actor.Tile;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
+import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.window.Window;
@@ -32,14 +34,57 @@ public final class ICSlimeBehavior extends AreaBehavior {
     }
 
     /**
+     * ICSlimeBehavior constructor from the types of its cells.
+     *
+     * @param cellTypes (ICSlimeCellType[][]): types of the cells, indexed as [x][y], not null and not empty,
+     *                  with columns of the same height
+     */
+    public ICSlimeBehavior(ICSlimeCellType[][] cellTypes) {
+        super(null, cellTypes.length, cellTypes[0].length);
+        int height = getHeight();
+        int width = getWidth();
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                ICSlimeCellType cellType = cellTypes[x][y];
+                setCell(x, y, new ICSlimeCell(x, y, cellType));
+            }
+        }
+        ICSlimeBehaviorGraphicUtility.setMasks(getCells(), getWidth(), getHeight());
+    }
+
+    /**
+     * Registers in an area the actors of the cells: one tile per cell.
+     * Only meant for a grid built from the types of its cells.
+     *
+     * @param area (Area): area which owns this grid, not null
+     */
+    void registerActors(Area area) {
+        for (int y = 0; y < getHeight(); y++) {
+            for (int x = 0; x < getWidth(); x++) {
+                ICSlimeCell cell = (ICSlimeCell) getCell(x, y);
+                area.registerActor(new Tile(cell));
+            }
+        }
+    }
+
+    /**
      * Types of the ICSlime cells, each one identified by a color of the behavior image.
      */
     public enum ICSlimeCellType {
 
-        NONE(0, false),
-        GROUND(0xFF000000, true),
-        WALL(-14112955, false),
-        HOLE(0xFFFF0000, true),
+        NONE(0, false, ""),
+        GROUND(0xFF000000, true, ""),
+        WALL(-14112955, false, ""),
+        HOLE(0xFFFF0000, true, ""),
+        DESERT(0xFFD1851E, true, "desert"),
+        WASTE(0xFFA7ACBA, true, "waste"),
+        GROVE(0xFF427F3A, true, "grove"),
+        ICE(0xFF9BF0FC, false, "ice"),
+        MAGMA(0xFFD01946, false, "magma"),
+        MEADOW(0xFF80A53E, true, "meadow"),
+        PLAIN(0xFF8A961E, true, "plain"),
+        SNOW(0xFFCAE6F4, true, "snow"),
+        WATER(0xFF62ABD4, false, "water"),
         ;
 
         /** Color of the cell type in the behavior image. */
@@ -48,15 +93,29 @@ public final class ICSlimeBehavior extends AreaBehavior {
         /** Indicates whether an entity can walk on this type of cell. */
         private final boolean isWalkable;
 
+        /** Name of the folder of the tile images of this type, empty for the types of the behavior images. */
+        private final String spriteFolder;
+
         /**
          * ICSlimeCellType constructor
          *
-         * @param type       (int): RGB value of the cell type
-         * @param isWalkable (boolean): true if the cell can be walked on
+         * @param type         (int): RGB value of the cell type
+         * @param isWalkable   (boolean): true if the cell can be walked on
+         * @param spriteFolder (String): name of the folder of the tile images, not null
          */
-        ICSlimeCellType(int type, boolean isWalkable) {
+        ICSlimeCellType(int type, boolean isWalkable, String spriteFolder) {
             this.type = type;
             this.isWalkable = isWalkable;
+            this.spriteFolder = spriteFolder;
+        }
+
+        /**
+         * Indicates whether this type of cell is solid, meaning that it can be walked on.
+         *
+         * @return (boolean): true if the type is solid, false if it is a fluid or an obstacle
+         */
+        public boolean isSolid() {
+            return isWalkable;
         }
 
         /**
@@ -83,6 +142,9 @@ public final class ICSlimeBehavior extends AreaBehavior {
         /// Type of the cell following the enum
         private final ICSlimeCellType type;
 
+        /** Index of the image used to draw the cell, which depends on the surrounding cells. */
+        private int mask;
+
         /**
          * Default ICSlimeCell Constructor
          *
@@ -93,6 +155,33 @@ public final class ICSlimeBehavior extends AreaBehavior {
         private ICSlimeCell(int x, int y, ICSlimeCellType type) {
             super(x, y);
             this.type = type;
+        }
+
+        /**
+         * Sets the index of the image used to draw the cell.
+         *
+         * @param mask (int): index of the image, between 0 and 15
+         */
+        void setMask(int mask) {
+            this.mask = mask;
+        }
+
+        /**
+         * Indicates whether the cell is solid.
+         *
+         * @return (boolean): true if the type of the cell is solid
+         */
+        public boolean isSolid() {
+            return type.isSolid();
+        }
+
+        /**
+         * Gives the name of the image of the tile drawn on this cell.
+         *
+         * @return (String): name of the sprite, which depends on the type and on the mask of the cell
+         */
+        public String getSpriteName() {
+            return "icslime/tile/" + type.spriteFolder + "/" + mask;
         }
 
         /**

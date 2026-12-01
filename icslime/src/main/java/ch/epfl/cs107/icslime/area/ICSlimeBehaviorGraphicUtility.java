@@ -27,7 +27,6 @@ public class ICSlimeBehaviorGraphicUtility {
      * 4. Le résultat est un nombre entre 0 et 15 servant d'index pour charger la bonne texture de bordure.
      */
 
-    /*    ================================ TODO: Supprimer cette ligne en temps voulu ================================
     static void setMasks(ICSlimeBehavior.Cell[][] cells, double width, double height) {
         for (int x = 0; x < width; ++x) {
             for (int y = 0; y < height; ++y) {
@@ -87,7 +86,7 @@ public class ICSlimeBehaviorGraphicUtility {
             }
         }
     }
-================================ TODO :Supprimer cette ligne en temps voulu ================================ */
+
     /**
      * True if the position (x,y) is outside the rectangle (0,0) - (width,height). False otherwise
      */

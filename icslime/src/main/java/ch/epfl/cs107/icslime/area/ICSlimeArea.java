@@ -57,7 +57,13 @@ public abstract class ICSlimeArea extends Area {
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
-            setBehavior(new ICSlimeBehavior(window, getTitle()));
+            if (mode != null) {
+                ICSlimeBehavior behavior = mode.buildBehavior(window, getTitle());
+                setBehavior(behavior);
+                behavior.registerActors(this);
+            } else {
+                setBehavior(new ICSlimeBehavior(window, getTitle()));
+            }
             createArea();
             return true;
         }

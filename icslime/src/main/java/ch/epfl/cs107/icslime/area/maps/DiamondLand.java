@@ -1,6 +1,8 @@
 package ch.epfl.cs107.icslime.area.maps;
 
+import ch.epfl.cs107.icslime.area.BehaviorFactory;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
+import ch.epfl.cs107.icslime.area.ICSlimeBehavior;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 
 /**
@@ -8,7 +10,15 @@ import ch.epfl.cs107.play.math.DiscreteCoordinates;
  */
 public final class DiamondLand extends ICSlimeArea {
 
-    // Provisional version: the grid is not generated yet, so this area must not be entered.
+    /**
+     * DiamondLand constructor: its grid is a diamond of meadow surrounded by water.
+     */
+    public DiamondLand() {
+        super(BehaviorFactory.Diamond(
+                ICSlimeBehavior.ICSlimeCellType.WATER,
+                ICSlimeBehavior.ICSlimeCellType.MEADOW,
+                20, 20));
+    }
 
     /**
      * Gives the position where the player appears in this area.
@@ -25,7 +35,7 @@ public final class DiamondLand extends ICSlimeArea {
      */
     @Override
     protected void createArea() {
-        // Provisional version: no actor yet.
+        // No actor in this area yet.
     }
 
     /**
