@@ -1,9 +1,11 @@
 package ch.epfl.cs107.icslime.area.maps;
 
+import ch.epfl.cs107.icslime.actor.Teleporter;
 import ch.epfl.cs107.icslime.area.BehaviorFactory;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.ICSlimeBehavior;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.signal.logic.Logic;
 
 /**
  * An area whose grid is generated in the shape of a diamond.
@@ -35,7 +37,8 @@ public final class DiamondLand extends ICSlimeArea {
      */
     @Override
     protected void createArea() {
-        // No actor in this area yet.
+        registerActor(new Teleporter(this, "DarkAnteroom", new DiscreteCoordinates(6, 3), Logic.TRUE,
+                new DiscreteCoordinates(10, 6), 1, 1));
     }
 
     /**

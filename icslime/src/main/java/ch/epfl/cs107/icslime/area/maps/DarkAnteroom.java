@@ -1,14 +1,19 @@
 package ch.epfl.cs107.icslime.area.maps;
 
 import ch.epfl.cs107.icslime.actor.FragmentType;
+import ch.epfl.cs107.icslime.actor.PressurePlate;
+import ch.epfl.cs107.icslime.actor.Teleporter;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.actor.collectable.Fragment;
+import ch.epfl.cs107.icslime.actor.logic.PersistentSignal;
 import ch.epfl.cs107.icslime.actor.obstacles.Block;
 import ch.epfl.cs107.icslime.actor.obstacles.Stone;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.signal.logic.And;
+import ch.epfl.cs107.play.signal.logic.Logic;
 
 /**
  * A specific ICSlime area
@@ -49,6 +54,20 @@ public final class DarkAnteroom extends ICSlimeArea {
         registerActor(new Block(this, new DiscreteCoordinates(3, 8)));
         registerActor(new Block(this, new DiscreteCoordinates(8, 12)));
         registerActor(new Block(this, new DiscreteCoordinates(9, 12)));
+
+        // The second teleporter opens once both plates have been activated at the same time
+        PressurePlate blockPlate = new PressurePlate(this, new DiscreteCoordinates(4, 10), 1, 1, false);
+        PressurePlate slimePlate = new PressurePlate(this, new DiscreteCoordinates(7, 11), 1, 1, true);
+        Logic both = new And(blockPlate, slimePlate);
+        Logic puzzleSignal = new PersistentSignal(both);
+        registerActor(slimePlate);
+        registerActor(blockPlate);
+
+        registerActor(new Teleporter(this, "DiamondLand", new DiscreteCoordinates(5, 5), Logic.TRUE,
+                new DiscreteCoordinates(2, 2), 1, 1));
+        // (15, 16), given by the statement, is a water cell in DiamondLand
+        registerActor(new Teleporter(this, "DiamondLand", new DiscreteCoordinates(10, 10), puzzleSignal,
+                new DiscreteCoordinates(14, 14), 2, 2));
     }
 
     /**

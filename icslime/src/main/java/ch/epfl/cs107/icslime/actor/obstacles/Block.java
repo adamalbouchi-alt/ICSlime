@@ -1,5 +1,6 @@
 package ch.epfl.cs107.icslime.actor.obstacles;
 
+import ch.epfl.cs107.icslime.actor.PressurePlate;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
@@ -163,6 +164,19 @@ public class Block extends Obstacle implements Interactor {
             if (block != Block.this) {
                 Orientation orientation = Orientation.fromVector(block.getPosition().sub(getPosition()));
                 neighbours.put(orientation, block);
+            }
+        }
+
+        /**
+         * Registers the block as an activator of a pressure plate which it touches.
+         *
+         * @param plate             (PressurePlate): the pressure plate, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
+        @Override
+        public void interactWith(PressurePlate plate, boolean isCellInteraction) {
+            if (isCellInteraction) {
+                plate.addActivator(Block.this);
             }
         }
     }

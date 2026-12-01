@@ -483,5 +483,18 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
                 passedDoor = teleporter;
             }
         }
+
+        /**
+         * Registers the player as an activator of a pressure plate which it touches.
+         *
+         * @param pressurePlate     (PressurePlate): the pressure plate, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
+        @Override
+        public void interactWith(PressurePlate pressurePlate, boolean isCellInteraction) {
+            if (isCellInteraction) {
+                pressurePlate.addActivator(ICSlimePlayer.this);
+            }
+        }
     }
 }
