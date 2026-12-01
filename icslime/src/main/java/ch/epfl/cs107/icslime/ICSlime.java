@@ -1,5 +1,6 @@
 package ch.epfl.cs107.icslime;
 
+import ch.epfl.cs107.icslime.actor.Door;
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
@@ -52,7 +53,8 @@ public final class ICSlime extends AreaGame {
     }
 
     /**
-     * Updates the game, and therefore its current area, then resets the game if requested.
+     * Updates the game, and therefore its current area, then resets the game if requested
+     * and changes the area if the player is going through a door.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
@@ -61,6 +63,9 @@ public final class ICSlime extends AreaGame {
         super.update(deltaTime);
         Keyboard keyboard = getWindow().getKeyboard();
         resetIfPressed(keyboard);
+        if (player.getPassedDoor() != null) {
+            switchArea();
+        }
     }
 
     /**
@@ -81,6 +86,18 @@ public final class ICSlime extends AreaGame {
         DiscreteCoordinates coords = area.getPlayerSpawnPosition();
         player = new ICSlimePlayer(area, DOWN, coords);
         player.enterArea(area, coords);
+    }
+
+    /**
+     * Moves the player to the destination of the door it is going through.
+     * An area which has already been visited keeps its state.
+     */
+    private void switchArea() {
+        Door door = player.getPassedDoor();
+        player.leaveArea();
+        ICSlimeArea area = (ICSlimeArea) setCurrentArea(door.getDestination(), false);
+        player.enterArea(area, door.getArrival());
+        player.resetPassedDoor();
     }
 
     /**

@@ -8,6 +8,7 @@ import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.signal.logic.Logic;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -15,6 +16,18 @@ import java.util.List;
  * A door connecting an area to another one, which can be open or closed.
  */
 public class Door extends AreaEntity {
+
+    /** Title of the destination area. */
+    private final String destination;
+
+    /** Arrival position in the destination area. */
+    private final DiscreteCoordinates arrival;
+
+    /** Signal which opens the door. */
+    private final Logic signal;
+
+    /** Cells occupied by the door, the main one included. */
+    private final List<DiscreteCoordinates> cells;
 
     /**
      * Door constructor
@@ -29,7 +42,14 @@ public class Door extends AreaEntity {
     public Door(Area area, String destination, DiscreteCoordinates arrival, Logic signal,
                 DiscreteCoordinates position, DiscreteCoordinates... otherCells) {
         super(area, Orientation.DOWN, position);
-        // Provisional version: the other parameters are not used yet.
+        this.destination = destination;
+        this.arrival = arrival;
+        this.signal = signal;
+        cells = new ArrayList<>();
+        cells.add(position);
+        for (DiscreteCoordinates cell : otherCells) {
+            cells.add(cell);
+        }
     }
 
     /**
@@ -39,8 +59,7 @@ public class Door extends AreaEntity {
      */
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
-        // Provisional version: only the main cell.
-        return Collections.singletonList(getCurrentMainCellCoordinates());
+        return Collections.unmodifiableList(cells);
     }
 
     /**
@@ -60,8 +79,16 @@ public class Door extends AreaEntity {
      */
     @Override
     public boolean isCellInteractable() {
-        // Provisional version: no contact interaction yet.
-        return false;
+        return isOpen();
+    }
+
+    /**
+     * Indicates whether the door is open.
+     *
+     * @return (boolean): true if the signal of the door is on
+     */
+    protected boolean isOpen() {
+        return signal.isOn();
     }
 
     /**
@@ -83,5 +110,23 @@ public class Door extends AreaEntity {
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICSlimeInteractionHandler) v).interactWith(this, isCellInteraction);
+    }
+
+    /**
+     * Gives the title of the destination area.
+     *
+     * @return (String): the title of the destination area, not null
+     */
+    public String getDestination() {
+        return destination;
+    }
+
+    /**
+     * Gives the arrival position in the destination area.
+     *
+     * @return (DiscreteCoordinates): the arrival position, not null
+     */
+    public DiscreteCoordinates getArrival() {
+        return arrival;
     }
 }

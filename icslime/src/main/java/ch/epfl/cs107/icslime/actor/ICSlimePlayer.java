@@ -93,6 +93,9 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     /** For each orientation, whether its timer has to be reset at the next update. */
     private final Map<Orientation, Boolean> resetOrientationDownFor = new HashMap<>();
 
+    /** Door which the player is going through, null if there is none. */
+    private Door passedDoor;
+
     /**
      * ICSlimePlayer constructor with a given slime type
      *
@@ -378,6 +381,29 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /**
+     * Gives the door which the player is going through.
+     *
+     * @return (Door): the door, or null if there is none
+     */
+    public Door getPassedDoor() {
+        return passedDoor;
+    }
+
+    /**
+     * Forgets the door which the player went through.
+     */
+    public void resetPassedDoor() {
+        passedDoor = null;
+    }
+
+    /**
+     * Makes the player leave its current area.
+     */
+    public void leaveArea() {
+        getOwnerArea().unregisterActor(this);
+    }
+
+    /**
      * Specific handler of the interactions of the player.
      */
     private class InteractionHandler implements ICSlimeInteractionHandler {
@@ -441,6 +467,20 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
                     block.push(orientation, pushForce(orientation));
                     resetOrientationDownFor.put(orientation, true);
                 }
+            }
+        }
+
+        /**
+         * Records a teleporter which the player is going through: a contact with a teleporter
+         * covering all the cells of the player.
+         *
+         * @param teleporter        (Teleporter): the teleporter, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
+        @Override
+        public void interactWith(Teleporter teleporter, boolean isCellInteraction) {
+            if (isCellInteraction && teleporter.getCurrentCells().containsAll(getCurrentCells())) {
+                passedDoor = teleporter;
             }
         }
     }
