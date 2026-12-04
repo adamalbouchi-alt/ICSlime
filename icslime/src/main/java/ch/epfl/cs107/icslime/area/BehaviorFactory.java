@@ -7,6 +7,18 @@ import ch.epfl.cs107.play.window.Window;
  */
 public final class BehaviorFactory implements GenerationMode {
 
+    /** Number of columns and of rows of the grid of an island. */
+    private static final int ISLAND_SIZE = 32;
+
+    /** Disks which form an island, as {x of the centre, y of the centre, radius}. */
+    private static final float[][] ISLAND_DISKS = {
+            {15.5f, 15.5f, 14f},
+            {0f, 0f, 7f},
+            {0f, 31f, 7f},
+            {31f, 0f, 7f},
+            {31f, 31f, 7f}
+    };
+
     /** Types of the cells of the grids to build, indexed as [x][y]. */
     private final ICSlimeBehavior.ICSlimeCellType[][] cellTypes;
 
@@ -52,6 +64,35 @@ public final class BehaviorFactory implements GenerationMode {
                 if (Math.abs(x - cx) + Math.abs(y - cy) <= r) {
                     types[x][y] = solid;
                 } else {
+                    types[x][y] = fluid;
+                }
+            }
+        }
+        return new BehaviorFactory(types);
+    }
+
+    /**
+     * Gives a factory of grids shaped as an island: the union of a big disk in the centre
+     * of a 32x32 grid and of four small disks centred on its corners.
+     *
+     * @param fluid (ICSlimeBehavior.ICSlimeCellType): type of the cells outside the disks, not null
+     * @param solid (ICSlimeBehavior.ICSlimeCellType): type of the cells inside at least one disk, not null
+     * @return (BehaviorFactory): the new factory, not null
+     */
+    public static BehaviorFactory Island(ICSlimeBehavior.ICSlimeCellType fluid,
+                                         ICSlimeBehavior.ICSlimeCellType solid) {
+        ICSlimeBehavior.ICSlimeCellType[][] types = new ICSlimeBehavior.ICSlimeCellType[ISLAND_SIZE][ISLAND_SIZE];
+        for (int x = 0; x < ISLAND_SIZE; x++) {
+            for (int y = 0; y < ISLAND_SIZE; y++) {
+                for (float[] disk : ISLAND_DISKS) {
+                    float cx = disk[0];
+                    float cy = disk[1];
+                    float r = disk[2];
+                    if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r) {
+                        types[x][y] = solid;
+                    }
+                }
+                if (types[x][y] == null) {
                     types[x][y] = fluid;
                 }
             }

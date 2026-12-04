@@ -1,6 +1,7 @@
 package ch.epfl.cs107.icslime.area.maps;
 
 import ch.epfl.cs107.icslime.actor.Teleporter;
+import ch.epfl.cs107.icslime.actor.obstacles.StructuralObstacle;
 import ch.epfl.cs107.icslime.area.BehaviorFactory;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.ICSlimeBehavior;
@@ -18,7 +19,7 @@ public final class DiamondLand extends ICSlimeArea {
     public DiamondLand() {
         super(BehaviorFactory.Diamond(
                 ICSlimeBehavior.ICSlimeCellType.WATER,
-                ICSlimeBehavior.ICSlimeCellType.MEADOW,
+                ICSlimeBehavior.ICSlimeCellType.SNOW,
                 20, 20));
     }
 
@@ -39,6 +40,9 @@ public final class DiamondLand extends ICSlimeArea {
     protected void createArea() {
         registerActor(new Teleporter(this, "DarkAnteroom", new DiscreteCoordinates(6, 3), Logic.TRUE,
                 new DiscreteCoordinates(10, 6), 1, 1));
+        registerActor(new StructuralObstacle(this, new DiscreteCoordinates(10, 12), StructuralObstacle.Type.TREE));
+        registerActor(new StructuralObstacle(this, new DiscreteCoordinates(12, 12), StructuralObstacle.Type.ROCK));
+        registerActor(new StructuralObstacle(this, new DiscreteCoordinates(5, 8), StructuralObstacle.Type.IGLOO,0));
     }
 
     /**

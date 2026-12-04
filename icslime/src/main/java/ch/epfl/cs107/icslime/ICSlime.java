@@ -5,6 +5,7 @@ import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
 import ch.epfl.cs107.icslime.area.maps.DiamondLand;
+import ch.epfl.cs107.icslime.area.maps.Island;
 import ch.epfl.cs107.play.areagame.AreaGame;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
@@ -74,6 +75,7 @@ public final class ICSlime extends AreaGame {
     private void createAreas() {
         addArea(new DarkAnteroom());
         addArea(new DiamondLand());
+        addArea(new Island());
     }
 
     /**

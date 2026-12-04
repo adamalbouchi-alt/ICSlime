@@ -1,10 +1,10 @@
 package ch.epfl.cs107.icslime.actor;
 
+import ch.epfl.cs107.icslime.actor.util.CellUtils;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,7 +58,7 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
      *
      * @param type (FragmentType): type of the fragment, not null
      */
-    public void addFragment(FragmentType type) {
+    protected void addFragment(FragmentType type) {
         fragmentCollection.put(type, getFragmentsCount(type) + 1);
     }
 
@@ -68,7 +68,7 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
      * @param type (FragmentType): type of the fragment, not null
      * @return (boolean): true if a fragment has been removed
      */
-    public boolean removeFragment(FragmentType type) {
+    protected boolean removeFragment(FragmentType type) {
         if (getFragmentsCount(type) > 1) {
             fragmentCollection.put(type, getFragmentsCount(type) - 1);
             return true;
@@ -94,13 +94,7 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
      */
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
-        List<DiscreteCoordinates> cells = new ArrayList<>();
-        for (int w = 0; w < currentWidth; w++) {
-            for (int h = 0; h < currentLength; h++) {
-                cells.add(getCurrentMainCellCoordinates().jump(w, h));
-            }
-        }
-        return cells;
+        return CellUtils.rectangle(getCurrentMainCellCoordinates(), currentWidth, currentLength);
     }
 
     /**
@@ -123,10 +117,8 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
      * @return (boolean): true if the character has grown, false if the new cells cannot be entered
      */
     private boolean tryGrowWidth() {
-        List<DiscreteCoordinates> newCells = new ArrayList<>();
-        for (int h = 0; h < currentLength; h++) {
-            newCells.add(getCurrentMainCellCoordinates().jump(currentWidth, h));
-        }
+        List<DiscreteCoordinates> newCells =
+                CellUtils.rectangle(getCurrentMainCellCoordinates().jump(currentWidth, 0), 1, currentLength);
         if (!tryEnter(newCells)) {
             return false;
         }
@@ -140,10 +132,8 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
      * @return (boolean): true if the character has grown, false if the new cells cannot be entered
      */
     private boolean tryGrowLength() {
-        List<DiscreteCoordinates> newCells = new ArrayList<>();
-        for (int w = 0; w < currentWidth; w++) {
-            newCells.add(getCurrentMainCellCoordinates().jump(w, currentLength));
-        }
+        List<DiscreteCoordinates> newCells =
+                CellUtils.rectangle(getCurrentMainCellCoordinates().jump(0, currentLength), currentWidth, 1);
         if (!tryEnter(newCells)) {
             return false;
         }
@@ -185,11 +175,7 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
         List<DiscreteCoordinates> cellsToLeave = getCurrentCells();
         int newWidth = Math.min(currentWidth, getFragmentsCount(FragmentType.GREEN));
         int newLength = Math.min(currentLength, getFragmentsCount(FragmentType.BLUE));
-        for (int w = 0; w < newWidth; w++) {
-            for (int h = 0; h < newLength; h++) {
-                cellsToLeave.remove(getCurrentMainCellCoordinates().jump(w, h));
-            }
-        }
+        cellsToLeave.removeAll(CellUtils.rectangle(getCurrentMainCellCoordinates(), newWidth, newLength));
         if (getOwnerArea().canLeaveAreaCells(this, cellsToLeave)) {
             getOwnerArea().leaveAreaCells(this, cellsToLeave);
             currentLength = newLength;

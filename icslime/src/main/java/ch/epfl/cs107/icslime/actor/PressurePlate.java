@@ -1,6 +1,7 @@
 package ch.epfl.cs107.icslime.actor;
 
 import ch.epfl.cs107.icslime.actor.obstacles.Block;
+import ch.epfl.cs107.icslime.actor.util.CellUtils;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.AreaEntity;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
@@ -13,7 +14,6 @@ import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.signal.logic.Logic;
 import ch.epfl.cs107.play.window.Canvas;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -23,6 +23,9 @@ import java.util.Set;
  * A pressure plate, which is also a logic signal.
  */
 public class PressurePlate extends AreaEntity implements Logic {
+
+    /** Drawing depth of the plates: above the tiles, under the characters. */
+    private static final int DEPTH = -1;
 
     /** Cells covered by the plate. */
     private final List<DiscreteCoordinates> cells;
@@ -48,17 +51,9 @@ public class PressurePlate extends AreaEntity implements Logic {
     public PressurePlate(Area area, DiscreteCoordinates position, int width, int height, boolean slimeOnly) {
         super(area, Orientation.DOWN, position);
         this.slimeOnly = slimeOnly;
-        cells = new ArrayList<>();
-        for (int i = 0; i < width; i++) {
-            for (int j = 0; j < height; j++) {
-                cells.add(position.jump(i, j));
-            }
-        }
-        if (slimeOnly) {
-            sprite = new Sprite("icslime/slime_only_pressure_plate", width, height, this, null, Vector.ZERO, 1f, -1);
-        } else {
-            sprite = new Sprite("icslime/pressure_plate", width, height, this, null, Vector.ZERO, 1f, -1);
-        }
+        cells = CellUtils.rectangle(position, width, height);
+        String spriteName = slimeOnly ? "icslime/slime_only_pressure_plate" : "icslime/pressure_plate";
+        sprite = new Sprite(spriteName, width, height, this, null, Vector.ZERO, 1f, DEPTH);
     }
 
     /**
