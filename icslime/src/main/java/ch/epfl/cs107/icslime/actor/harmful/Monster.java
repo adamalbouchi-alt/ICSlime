@@ -2,6 +2,7 @@ package ch.epfl.cs107.icslime.actor.harmful;
 
 import ch.epfl.cs107.icslime.actor.ICSlimeCharacter;
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
+import ch.epfl.cs107.icslime.actor.StatusEffect;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.actor.util.Cooldown;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
@@ -80,6 +81,21 @@ public class Monster extends ICSlimeCharacter implements Interactor {
     private static final int RUN_DURATION = 6;
 
     /**
+     * Duration of a status effect, in seconds.
+     */
+    private static final float EFFECT_DURATION = 4.f;
+
+    /**
+     * Health points lost at each hit.
+     */
+    private static final int DAMAGE = 1;
+
+    /**
+     * Factor by which the duration of a move is multiplied while the monster is slowed down.
+     */
+    private static final int SLOW_FACTOR = 2;
+
+    /**
      * Strength level of the monster.
      */
     private final Strength strength;
@@ -98,6 +114,11 @@ public class Monster extends ICSlimeCharacter implements Interactor {
      * Remaining health points of the monster.
      */
     private int healthPoints;
+
+    /**
+     * Indicates whether the burn of the current effect has already hurt the monster.
+     */
+    private boolean hasBurnDamageHappened = false;
 
     /**
      * Current state of the monster.
@@ -143,6 +164,16 @@ public class Monster extends ICSlimeCharacter implements Interactor {
      * Indicates whether the monster has died and left its area.
      */
     private boolean dead = false;
+
+    /**
+     * Status effect which the monster is under, NONE if there is none.
+     */
+    private StatusEffect currentEffect = StatusEffect.NONE;
+
+    /**
+     * Timer of the current status effect.
+     */
+    private final Cooldown currentEffectCooldown = new Cooldown(EFFECT_DURATION);
 
     /**
      * Strength levels of a monster: each one decides the health points, the detection range
@@ -340,7 +371,28 @@ public class Monster extends ICSlimeCharacter implements Interactor {
      */
     @Override
     public void draw(Canvas canvas) {
-        getCurrentAnimation().draw(canvas);
+        if (isVisible()) {
+            getCurrentAnimation().draw(canvas);
+        }
+    }
+
+    /**
+     * Makes the monster lose health points, and start dying if it has none left.
+     * A dying monster is not hurt any more.
+     *
+     * @param effect (StatusEffect): effect of the damage, not null
+     */
+    @Override
+    protected void applyDamage(StatusEffect effect) {
+        if (currentState != State.DYING && currentEffect == StatusEffect.NONE && effect != StatusEffect.NONE) {
+            hasBurnDamageHappened = false;
+            currentEffect = effect;
+            currentEffectCooldown.reset();
+            if (effect == StatusEffect.FEAR) {
+                currentState = State.FLEEING;
+            }
+        }
+        loseHealth();
     }
 
     /**
@@ -348,6 +400,7 @@ public class Monster extends ICSlimeCharacter implements Interactor {
      * in a random direction; a chasing monster runs towards its target; an attacking monster faces
      * its target until its attack is over; a fleeing monster runs away from its target; a dying monster
      * leaves its area once its death animation is over; its animation is updated too.
+     * A stunned monster does nothing but die; a burning monster is hurt once in the middle of the effect.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
@@ -355,9 +408,24 @@ public class Monster extends ICSlimeCharacter implements Interactor {
     public void update(float deltaTime) {
         super.update(deltaTime);
         getCurrentAnimation().update(deltaTime);
+        if (currentEffect != StatusEffect.NONE && currentEffectCooldown.ready(deltaTime)) {
+            if (currentEffect == StatusEffect.FEAR && currentState != State.DYING) {
+                currentState = State.RESTING;
+                target = null;
+            }
+            currentEffect = StatusEffect.NONE;
+        }
+        if (currentEffect == StatusEffect.BURN && !hasBurnDamageHappened
+                && currentEffectCooldown.getTime() >= EFFECT_DURATION / 2) {
+            loseHealth();
+            hasBurnDamageHappened = true;
+        }
+        if (currentEffect == StatusEffect.STUN && currentState != State.DYING) {
+            return;
+        }
         if (currentState == State.RESTING && !isDisplacementOccurs() && waitCooldown.ready(deltaTime)) {
             orientate(randomEnumValue(Orientation.class));
-            move(MOVE_DURATION);
+            move(moveDuration(MOVE_DURATION));
             waitCooldown = generateCooldown();
         }
         if (currentState == State.CHASING) {
@@ -389,7 +457,7 @@ public class Monster extends ICSlimeCharacter implements Interactor {
             currentState = State.ATTACKING;
         } else if (!isDisplacementOccurs()) {
             orientateTowardsTarget();
-            move(RUN_DURATION);
+            move(moveDuration(RUN_DURATION));
         }
     }
 
@@ -418,6 +486,19 @@ public class Monster extends ICSlimeCharacter implements Interactor {
      */
     public boolean isDead() {
         return dead;
+    }
+
+    /**
+     * Makes the monster lose health points, and start dying if it has none left.
+     * A dying monster does not lose any.
+     */
+    private void loseHealth() {
+        if (currentState != State.DYING) {
+            healthPoints -= DAMAGE;
+            if (healthPoints <= 0) {
+                startDying();
+            }
+        }
     }
 
     /**
@@ -505,9 +586,23 @@ public class Monster extends ICSlimeCharacter implements Interactor {
             } else {
                 orientateAwayFromTarget();
             }
-            move(RUN_DURATION);
+            move(moveDuration(RUN_DURATION));
         }
     }
+
+    /**
+     * Gives the duration of a move of one cell, longer if the monster is slowed down.
+     *
+     * @param normalDuration (int): duration of the move without effect, in frames, positive
+     * @return (int): the duration to use, in frames
+     */
+    private int moveDuration(int normalDuration) {
+        if (currentEffect == StatusEffect.SLOW) {
+            return normalDuration * SLOW_FACTOR;
+        }
+        return normalDuration;
+    }
+
     /**
      * Indicates whether the monster wants contact interactions.
      *
