@@ -7,6 +7,7 @@ import ch.epfl.cs107.icslime.actor.PressurePlate;
 import ch.epfl.cs107.icslime.actor.Teleporter;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.actor.collectable.Fragment;
+import ch.epfl.cs107.icslime.actor.harmful.Monster;
 import ch.epfl.cs107.icslime.actor.obstacles.Block;
 import ch.epfl.cs107.icslime.actor.obstacles.Stone;
 import ch.epfl.cs107.icslime.area.ICSlimeBehavior;
@@ -105,5 +106,14 @@ public interface ICSlimeInteractionHandler extends AreaInteractionVisitor {
      * @param isCellInteraction (boolean): true for a contact interaction
      */
     default void interactWith(PressurePlate plate, boolean isCellInteraction) {
+    }
+
+    /**
+     * Handles an interaction with a monster.
+     *
+     * @param monster           (Monster): the monster, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
+    default void interactWith(Monster monster, boolean isCellInteraction) {
     }
 }
