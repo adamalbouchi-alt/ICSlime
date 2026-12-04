@@ -1,6 +1,8 @@
 package ch.epfl.cs107.icslime.area.maps;
 
 import ch.epfl.cs107.icslime.actor.PressurePlate;
+import ch.epfl.cs107.icslime.actor.Teleporter;
+import ch.epfl.cs107.icslime.actor.logic.PersistentSignal;
 import ch.epfl.cs107.icslime.area.BehaviorFactory;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.ICSlimeBehavior;
@@ -27,7 +29,11 @@ public final class Island extends ICSlimeArea {
      */
     @Override
     protected void createArea() {
-        registerActor(new PressurePlate(this, new DiscreteCoordinates(11, 9), 2, 2, true));
+        PressurePlate plate = new PressurePlate(this, new DiscreteCoordinates(11, 9), 2, 2, true);
+        registerActor(plate);
+        // The teleporter stays open once the plate has been activated, so that the player can leave the plate
+        registerActor(new Teleporter(this, "BattleField", new DiscreteCoordinates(15, 8),
+                new PersistentSignal(plate), new DiscreteCoordinates(14, 15), 2, 2));
     }
 
     /**

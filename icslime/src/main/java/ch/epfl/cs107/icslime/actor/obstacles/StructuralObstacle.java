@@ -75,7 +75,7 @@ public final class StructuralObstacle extends Obstacle {
      */
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        // Nothing to do yet
+        // A structure is only a decoration: no actor needs to interact with it
     }
 
     /**
