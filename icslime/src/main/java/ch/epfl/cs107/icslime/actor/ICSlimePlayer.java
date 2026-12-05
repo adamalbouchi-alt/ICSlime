@@ -65,7 +65,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /** Category of the slime. */
-    private final SlimeType slimeType;
+    private SlimeType slimeType;
 
     /** Current state of the player. */
     private PlayerState playerState = PlayerState.IDLE;
@@ -74,16 +74,16 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     private final KeyBindings.PlayerKeyBindings keyBindings = KeyBindings.PLAYER_AZERTY;
 
     /** Animation used when the player does not move. */
-    private final OrientedAnimation idleAnimation;
+    private OrientedAnimation idleAnimation;
 
     /** Animation used when the player walks. */
-    private final OrientedAnimation walkAnimation;
+    private OrientedAnimation walkAnimation;
 
     /** Animation used when the player attacks, played only once. */
-    private final OrientedAnimation attackAnimation;
+    private OrientedAnimation attackAnimation;
 
     /** Animation used when the player dies, played only once. */
-    private final OrientedAnimation deathAnimation;
+    private OrientedAnimation deathAnimation;
 
     /** Display of the fragments and the wealth of the player. */
     private final ICSlimePlayerHUD hud;
@@ -115,25 +115,11 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
         super(area, orientation, position);
         this.slimeType = slimeType;
 
-        String path = "icslime/slime/" + slimeType.folderName;
-        Vector anchor = new Vector(-1.5f, -1.5f);
-        idleAnimation = new OrientedAnimation(path + "Idle", ANIMATION_DURATION, this, anchor,
-                slimeType.order(true), IDLE_FRAMES, SIZE, SIZE,
-                slimeType.regionSize, slimeType.regionSize, true);
-        walkAnimation = new OrientedAnimation(path + "Walk", ANIMATION_DURATION, this, anchor,
-                slimeType.order(false), WALK_FRAMES, SIZE, SIZE,
-                slimeType.regionSize, slimeType.regionSize, true);
-        attackAnimation = new OrientedAnimation(path + "Attack", ANIMATION_DURATION, this, anchor,
-                slimeType.order(false), slimeType.attackFrames, SIZE, SIZE,
-                slimeType.regionSize, slimeType.regionSize, false);
-        deathAnimation = new OrientedAnimation(path + "Death", ANIMATION_DURATION, this, anchor,
-                slimeType.order(false), slimeType.deathFrames, SIZE, SIZE,
-                slimeType.regionSize, slimeType.regionSize, false);
-
         for (Orientation direction : Orientation.values()) {
             orientationDownFor.put(direction, 0f);
             resetOrientationDownFor.put(direction, false);
         }
+        createAnimations();
         hud = new ICSlimePlayerHUD(this);
     }
 
@@ -152,7 +138,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
      * Moves the player according to the pressed keys, then updates its push timers,
      * its state and its animation. A player who is attacking or dead can neither move nor throw
      * fragments; it can start an attack with the attack key, and goes back to rest once the
-     * attack animation is over.
+     * attack animation is over. The cheat key NEXT_SLIME_TYPE makes it switch to the next category of slime.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
@@ -178,6 +164,9 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
                 if (keyboard.get(keyBindings.throwKey(type)).isPressed()) {
                     throwFragment(type);
                 }
+            }
+            if (keyboard.get(KeyBindings.NEXT_SLIME_TYPE).isPressed()) {
+                setSlimeType(getNextSlimeType());
             }
             if (keyboard.get(keyBindings.attack()).isPressed()) {
                 playerState = PlayerState.ATTACK;
@@ -285,6 +274,26 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /**
+     * Creates the animations of the player according to its category of slime.
+     */
+    private void createAnimations() {
+        String path = "icslime/slime/" + slimeType.folderName;
+        Vector anchor = new Vector(-1.5f, -1.5f);
+        idleAnimation = new OrientedAnimation(path + "Idle", ANIMATION_DURATION, this, anchor,
+                slimeType.order(true), IDLE_FRAMES, SIZE, SIZE,
+                slimeType.regionSize, slimeType.regionSize, true);
+        walkAnimation = new OrientedAnimation(path + "Walk", ANIMATION_DURATION, this, anchor,
+                slimeType.order(false), WALK_FRAMES, SIZE, SIZE,
+                slimeType.regionSize, slimeType.regionSize, true);
+        attackAnimation = new OrientedAnimation(path + "Attack", ANIMATION_DURATION, this, anchor,
+                slimeType.order(false), slimeType.attackFrames, SIZE, SIZE,
+                slimeType.regionSize, slimeType.regionSize, false);
+        deathAnimation = new OrientedAnimation(path + "Death", ANIMATION_DURATION, this, anchor,
+                slimeType.order(false), slimeType.deathFrames, SIZE, SIZE,
+                slimeType.regionSize, slimeType.regionSize, false);
+    }
+
+    /**
      * Indicates whether the player wants contact interactions.
      *
      * @return (boolean): always true
@@ -302,6 +311,36 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     @Override
     public boolean wantsViewInteraction() {
         return true;
+    }
+
+    /**
+     * Changes the category of the slime: its animations are created again for the new category
+     * and adapted to its current size.
+     *
+     * @param slimeType (SlimeType): the new category of the slime, not null
+     */
+    private void setSlimeType(SlimeType slimeType) {
+        this.slimeType = slimeType;
+        createAnimations();
+        updateVisual();
+    }
+
+    /**
+     * Gives the category which follows the current one, going back to the first one after the last.
+     *
+     * @return (SlimeType): the next category of slime, not null
+     */
+    private SlimeType getNextSlimeType() {
+        return SlimeType.values()[(slimeType.ordinal() + 1) % SlimeType.values().length];
+    }
+
+    /**
+     * Gives the category of the slime.
+     *
+     * @return (SlimeType): the category of the slime, not null
+     */
+    public SlimeType getSlimeType() {
+        return slimeType;
     }
 
     /**
