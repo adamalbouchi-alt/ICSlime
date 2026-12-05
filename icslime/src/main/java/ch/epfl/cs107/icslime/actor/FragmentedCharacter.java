@@ -234,5 +234,6 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
      * Called when the character has no red fragment left. Does nothing by default.
      */
     protected void die() {
+
     }
 }

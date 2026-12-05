@@ -3,6 +3,7 @@ package ch.epfl.cs107.icslime.actor;
 import ch.epfl.cs107.icslime.KeyBindings;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.actor.collectable.Fragment;
+import ch.epfl.cs107.icslime.actor.harmful.Monster;
 import ch.epfl.cs107.icslime.actor.obstacles.Block;
 import ch.epfl.cs107.icslime.actor.obstacles.Stone;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
@@ -60,7 +61,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
 
     /** Possible states of the player. */
     private enum PlayerState {
-        IDLE, WALK
+        IDLE, WALK, ATTACK, DEATH
     }
 
     /** Category of the slime. */
@@ -77,6 +78,12 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
 
     /** Animation used when the player walks. */
     private final OrientedAnimation walkAnimation;
+
+    /** Animation used when the player attacks, played only once. */
+    private final OrientedAnimation attackAnimation;
+
+    /** Animation used when the player dies, played only once. */
+    private final OrientedAnimation deathAnimation;
 
     /** Display of the fragments and the wealth of the player. */
     private final ICSlimePlayerHUD hud;
@@ -116,6 +123,12 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
         walkAnimation = new OrientedAnimation(path + "Walk", ANIMATION_DURATION, this, anchor,
                 slimeType.order(false), WALK_FRAMES, SIZE, SIZE,
                 slimeType.regionSize, slimeType.regionSize, true);
+        attackAnimation = new OrientedAnimation(path + "Attack", ANIMATION_DURATION, this, anchor,
+                slimeType.order(false), slimeType.attackFrames, SIZE, SIZE,
+                slimeType.regionSize, slimeType.regionSize, false);
+        deathAnimation = new OrientedAnimation(path + "Death", ANIMATION_DURATION, this, anchor,
+                slimeType.order(false), slimeType.deathFrames, SIZE, SIZE,
+                slimeType.regionSize, slimeType.regionSize, false);
 
         for (Orientation direction : Orientation.values()) {
             orientationDownFor.put(direction, 0f);
@@ -137,59 +150,86 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
 
     /**
      * Moves the player according to the pressed keys, then updates its push timers,
-     * its state and its animation.
+     * its state and its animation. A player who is attacking or dead can neither move nor throw
+     * fragments; it can start an attack with the attack key, and goes back to rest once the
+     * attack animation is over.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
     @Override
     public void update(float deltaTime) {
-        if (!isDisplacementOccurs()) {
+        if (!isDisplacementOccurs() && !isDead()) {
             updateSize();
         }
-        Keyboard keyboard = getOwnerArea().getKeyboard();
-        for (Orientation orientation : Orientation.values()) {
-            moveIfPressed(orientation, keyboard.get(keyBindings.moveKey(orientation)));
-        }
+        if (isFree()) {
+            Keyboard keyboard = getOwnerArea().getKeyboard();
+            for (Orientation orientation : Orientation.values()) {
+                moveIfPressed(orientation, keyboard.get(keyBindings.moveKey(orientation)));
+            }
+            updatePushTimers(keyboard, deltaTime);
 
-        updatePushTimers(keyboard, deltaTime);
+            if (isDisplacementOccurs()) {
+                playerState = PlayerState.WALK;
+            } else {
+                playerState = PlayerState.IDLE;
+            }
 
-        if (isDisplacementOccurs()) {
-            playerState = PlayerState.WALK;
-        } else {
-            playerState = PlayerState.IDLE;
-        }
-        getCurrentAnimation().update(deltaTime);
-
-        for (FragmentType type : FragmentType.values()) {
-            if (keyboard.get(keyBindings.throwKey(type)).isPressed()) {
-                throwFragment(type);
+            for (FragmentType type : FragmentType.values()) {
+                if (keyboard.get(keyBindings.throwKey(type)).isPressed()) {
+                    throwFragment(type);
+                }
+            }
+            if (keyboard.get(keyBindings.attack()).isPressed()) {
+                playerState = PlayerState.ATTACK;
+                attackAnimation.reset();
             }
         }
-
+        getCurrentAnimation().update(deltaTime);
+        if (playerState == PlayerState.ATTACK && attackAnimation.isCompleted()) {
+            playerState = PlayerState.IDLE;
+        }
         super.update(deltaTime);
     }
 
     /**
-     * Draws the animation matching the current state of the player.
+     * Draws the animation matching the current state of the player. The player blinks while it is immune,
+     * unless it is dead; its fragments and its wealth are always displayed.
      *
      * @param canvas (Canvas): drawing target, not null
      */
     @Override
     public void draw(Canvas canvas) {
-        if (isVisible()) {
+        if (isVisible() || isDead()) {
             getCurrentAnimation().draw(canvas);
         }
         hud.draw(canvas);
     }
 
     /**
-     * Gives the cells the player is looking at: the neighbours of its current cells,
-     * in the direction of its orientation, which it does not already occupy.
+     * Gives the cells the player is looking at. Outside an attack, these are the cells which face it.
+     * During an attack, they depend on the attack range of its type: a copy of the player in front of it
+     * for FRONT, the copies of the player all around it for ALL_AROUND.
      *
      * @return (List of DiscreteCoordinates): the cells in the field of view of the player
      */
     @Override
     public List<DiscreteCoordinates> getFieldOfViewCells() {
+        if (playerState != PlayerState.ATTACK) {
+            return getFacingCells();
+        } else if (slimeType.attackRange == SlimeType.AttackRange.ALL_AROUND) {
+            return getNeighbouringCells();
+        } else {
+            return getFrontCells();
+        }
+    }
+
+    /**
+     * Gives the neighbours of the cells of the player in the direction of its orientation,
+     * which it does not already occupy.
+     *
+     * @return (List of DiscreteCoordinates): the cells which face the player
+     */
+    private List<DiscreteCoordinates> getFacingCells() {
         List<DiscreteCoordinates> fieldOfViewCells = new ArrayList<>();
         List<DiscreteCoordinates> currentCells = getCurrentCells();
         for (DiscreteCoordinates cell : currentCells) {
@@ -199,6 +239,49 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
             }
         }
         return fieldOfViewCells;
+    }
+
+    /**
+     * Gives the cells of a copy of the player placed in front of it: its cells shifted by its own
+     * length (facing up or down) or its own width (facing left or right).
+     *
+     * @return (List of DiscreteCoordinates): the cells of the copy
+     */
+    private List<DiscreteCoordinates> getFrontCells() {
+        List<DiscreteCoordinates> fieldOfViewCells = new ArrayList<>();
+        List<DiscreteCoordinates> currentCells = getCurrentCells();
+        for (DiscreteCoordinates cell : currentCells) {
+            DiscreteCoordinates neighbour;
+            if (getOrientation() == Orientation.UP || getOrientation() == Orientation.DOWN) {
+                neighbour = cell.jump(getOrientation().toVector().mul(getCurrentLength()));
+            } else {
+                neighbour = cell.jump(getOrientation().toVector().mul(getCurrentWidth()));
+            }
+            if (!currentCells.contains(neighbour) && !fieldOfViewCells.contains(neighbour)) {
+                fieldOfViewCells.add(neighbour);
+            }
+        }
+        return fieldOfViewCells;
+    }
+
+    /**
+     * Gives the cells of the eight copies of the player placed all around it: its cells shifted
+     * by its own width and length.
+     *
+     * @return (List of DiscreteCoordinates): the cells of the copies
+     */
+    private List<DiscreteCoordinates> getNeighbouringCells() {
+        List<DiscreteCoordinates> cells = new ArrayList<>();
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                if (i != 0 || j != 0) {
+                    for (DiscreteCoordinates cell : getCurrentCells()) {
+                        cells.add(cell.jump(i * getCurrentWidth(), j * getCurrentLength()));
+                    }
+                }
+            }
+        }
+        return cells;
     }
 
     /**
@@ -278,10 +361,15 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
      * @return (OrientedAnimation): the animation to update and draw, not null
      */
     private OrientedAnimation getCurrentAnimation() {
-        if (playerState == PlayerState.IDLE) {
-            return idleAnimation;
-        } else {
-            return walkAnimation;
+        switch (playerState) {
+            case IDLE:
+                return idleAnimation;
+            case WALK:
+                return walkAnimation;
+            case ATTACK:
+                return attackAnimation;
+            default:
+                return deathAnimation;
         }
     }
 
@@ -334,6 +422,15 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /**
+     * Indicates whether the player can move, throw fragments and start an attack.
+     *
+     * @return (boolean): false if the player is attacking or dead
+     */
+    private boolean isFree() {
+        return playerState != PlayerState.ATTACK && playerState != PlayerState.DEATH;
+    }
+
+    /**
      * Resizes and shifts the animations of the player according to its current size.
      */
     @Override
@@ -347,6 +444,12 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
         walkAnimation.setAnchor(anchor);
         walkAnimation.setWidth(imageWidth);
         walkAnimation.setHeight(imageLength);
+        attackAnimation.setAnchor(anchor);
+        attackAnimation.setHeight(imageLength);
+        attackAnimation.setWidth(imageWidth);
+        deathAnimation.setAnchor(anchor);
+        deathAnimation.setWidth(imageWidth);
+        deathAnimation.setHeight(imageLength);
     }
 
     /**
@@ -403,6 +506,24 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
      */
     public void leaveArea() {
         getOwnerArea().unregisterActor(this);
+    }
+
+    /**
+     * Makes the player die: its death animation starts, and it no longer does anything.
+     */
+    @Override
+    protected void die() {
+        playerState = PlayerState.DEATH;
+        deathAnimation.reset();
+    }
+
+    /**
+     * Indicates whether the player is dead.
+     *
+     * @return (boolean): true if the player is dead
+     */
+    public boolean isDead() {
+        return playerState == PlayerState.DEATH;
     }
 
     /**
@@ -496,6 +617,20 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
         public void interactWith(PressurePlate pressurePlate, boolean isCellInteraction) {
             if (isCellInteraction) {
                 pressurePlate.addActivator(ICSlimePlayer.this);
+            }
+        }
+
+        /**
+         * Hurts a monster which the player sees from a distance while it is attacking,
+         * with the effect of its type of slime.
+         *
+         * @param monster           (Monster): the monster, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
+        @Override
+        public void interactWith(Monster monster, boolean isCellInteraction) {
+            if (playerState == PlayerState.ATTACK && !isCellInteraction) {
+                monster.damage(slimeType.statusEffect);
             }
         }
     }

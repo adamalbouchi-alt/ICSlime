@@ -371,7 +371,7 @@ public class Monster extends ICSlimeCharacter implements Interactor {
      */
     @Override
     public void draw(Canvas canvas) {
-        if (isVisible()) {
+        if (isVisible() || currentState == State.DYING) {
             getCurrentAnimation().draw(canvas);
         }
     }
@@ -400,6 +400,7 @@ public class Monster extends ICSlimeCharacter implements Interactor {
      * in a random direction; a chasing monster runs towards its target; an attacking monster faces
      * its target until its attack is over; a fleeing monster runs away from its target; a dying monster
      * leaves its area once its death animation is over; its animation is updated too.
+     * A monster forgets its target if it is dead.
      * A stunned monster does nothing but die; a burning monster is hurt once in the middle of the effect.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
@@ -408,6 +409,9 @@ public class Monster extends ICSlimeCharacter implements Interactor {
     public void update(float deltaTime) {
         super.update(deltaTime);
         getCurrentAnimation().update(deltaTime);
+        if (target != null && target.isDead()) {
+            target = null;
+        }
         if (currentEffect != StatusEffect.NONE && currentEffectCooldown.ready(deltaTime)) {
             if (currentEffect == StatusEffect.FEAR && currentState != State.DYING) {
                 currentState = State.RESTING;
@@ -692,16 +696,20 @@ public class Monster extends ICSlimeCharacter implements Interactor {
 
         /**
          * Spots the player when the monster is resting and sees it from a distance:
-         * the player becomes the target and the monster starts chasing it.
+         * the player becomes the target and the monster starts chasing it. If the monster
+         * is attacking and sees the player from a distance, it hurts it with a standard damage.
+         * A dead player is neither spotted nor hurt.
          *
          * @param player            (ICSlimePlayer): the player, not null
          * @param isCellInteraction (boolean): true for a contact interaction
          */
         @Override
         public void interactWith(ICSlimePlayer player, boolean isCellInteraction) {
-            if (!isCellInteraction && currentState == State.RESTING) {
+            if (!isCellInteraction && currentState == State.RESTING && !player.isDead()) {
                 target = player;
                 currentState = State.CHASING;
+            } else if (!isCellInteraction && currentState == State.ATTACKING && !player.isDead()) {
+                player.damage(StatusEffect.NONE);
             }
         }
     }
