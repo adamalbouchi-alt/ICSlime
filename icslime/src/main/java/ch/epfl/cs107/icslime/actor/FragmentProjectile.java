@@ -1,7 +1,10 @@
 package ch.epfl.cs107.icslime.actor;
 
 import ch.epfl.cs107.icslime.actor.collectable.Fragment;
+import ch.epfl.cs107.icslime.actor.harmful.Monster;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
+import ch.epfl.cs107.play.areagame.actor.Interactable;
+import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
@@ -15,9 +18,10 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * A fragment thrown through an area.
+ * A fragment thrown through an area. It hurts the monster it meets: a red fragment kills it,
+ * the others hurt it with a standard damage.
  */
-public class FragmentProjectile extends MovableAreaEntity implements SoftBody {
+public class FragmentProjectile extends MovableAreaEntity implements SoftBody, Interactor {
 
     /** Number of frames taken by a move of one cell. */
     private static final int MOVE_DURATION = 8;
@@ -30,6 +34,9 @@ public class FragmentProjectile extends MovableAreaEntity implements SoftBody {
 
     /** Indicates whether the projectile is stopped, in which case it no longer moves. */
     private boolean stopped;
+
+    /** Handler of the interactions of the projectile. */
+    private final ProjectileInteractionHandler handler = new ProjectileInteractionHandler();
 
     /**
      * Creates a projectile of a given type.
@@ -55,6 +62,48 @@ public class FragmentProjectile extends MovableAreaEntity implements SoftBody {
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
         return Collections.singletonList(getCurrentMainCellCoordinates());
+    }
+
+    /**
+     * Gives the cells which the projectile sees: only the cell in front of it.
+     *
+     * @return (List of DiscreteCoordinates): the cell in front of the projectile
+     */
+    @Override
+    public List<DiscreteCoordinates> getFieldOfViewCells() {
+        DiscreteCoordinates cellInFront = getCurrentMainCellCoordinates().jump(getOrientation().toVector());
+        return Collections.singletonList(cellInFront);
+    }
+
+    /**
+     * Indicates whether the projectile wants contact interactions.
+     *
+     * @return (boolean): always false
+     */
+    @Override
+    public boolean wantsCellInteraction() {
+        return false;
+    }
+
+    /**
+     * Indicates whether the projectile wants distance interactions.
+     *
+     * @return (boolean): always true
+     */
+    @Override
+    public boolean wantsViewInteraction() {
+        return true;
+    }
+
+    /**
+     * Interacts with an interactable by letting the handler of the projectile manage it.
+     *
+     * @param other             (Interactable): the interactable, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
+    @Override
+    public void interactWith(Interactable other, boolean isCellInteraction) {
+        other.acceptInteraction(handler, isCellInteraction);
     }
 
     /**
@@ -125,5 +174,29 @@ public class FragmentProjectile extends MovableAreaEntity implements SoftBody {
             }
         }
         animation.update(deltaTime);
+    }
+
+    /**
+     * Specific handler of the interactions of the projectile.
+     */
+    private class ProjectileInteractionHandler implements ICSlimeInteractionHandler {
+
+        /**
+         * Hurts a monster which the projectile sees in front of it: a red fragment kills it,
+         * the others hurt it with a standard damage.
+         *
+         * @param monster           (Monster): the monster, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
+        @Override
+        public void interactWith(Monster monster, boolean isCellInteraction) {
+            if (!isCellInteraction) {
+                if (fragmentType == FragmentType.RED) {
+                    monster.kill();
+                } else {
+                    monster.damage(StatusEffect.NONE);
+                }
+            }
+        }
     }
 }

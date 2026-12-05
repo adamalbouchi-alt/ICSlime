@@ -5,6 +5,7 @@ import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.icslime.actor.StatusEffect;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.actor.util.Cooldown;
+import ch.epfl.cs107.icslime.actor.util.Health;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
@@ -13,6 +14,7 @@ import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.Transform;
 import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.window.Canvas;
 
@@ -86,6 +88,11 @@ public class Monster extends ICSlimeCharacter implements Interactor {
     private static final float EFFECT_DURATION = 4.f;
 
     /**
+     * Shift of the health bar relative to the monster, in cells.
+     */
+    private static final Vector HEALTH_BAR_OFFSET = new Vector(0, 1.1f);
+
+    /**
      * Health points lost at each hit.
      */
     private static final int DAMAGE = 1;
@@ -109,11 +116,6 @@ public class Monster extends ICSlimeCharacter implements Interactor {
      * Timer of the wait before the next move of a resting monster.
      */
     private Cooldown waitCooldown;
-
-    /**
-     * Remaining health points of the monster.
-     */
-    private int healthPoints;
 
     /**
      * Indicates whether the burn of the current effect has already hurt the monster.
@@ -174,6 +176,11 @@ public class Monster extends ICSlimeCharacter implements Interactor {
      * Timer of the current status effect.
      */
     private final Cooldown currentEffectCooldown = new Cooldown(EFFECT_DURATION);
+
+    /**
+     * Health bar of the monster: it holds its remaining health points.
+     */
+    private final Health healthBar;
 
     /**
      * Strength levels of a monster: each one decides the health points, the detection range
@@ -277,7 +284,6 @@ public class Monster extends ICSlimeCharacter implements Interactor {
         super(area, orientation, position);
         this.strength = strength;
         this.type = type;
-        healthPoints = strength.getHealthPoints();
 
         String path = "icslime/monster/" + type.folderName + strength.getLevel() + "/";
         idle = createAnimation(path + "Idle", type.idleFrames, true);
@@ -286,6 +292,8 @@ public class Monster extends ICSlimeCharacter implements Interactor {
         attack = createAnimation(path + "Attack", type.attackFrames, false);
         death = createAnimation(path + "Death", type.deathFrames, false);
         waitCooldown = generateCooldown();
+        healthBar = new Health(this, Transform.I.translated(HEALTH_BAR_OFFSET), strength.getHealthPoints(),
+                false, strength == Strength.STRONG);
     }
 
     /**
@@ -365,7 +373,8 @@ public class Monster extends ICSlimeCharacter implements Interactor {
     }
 
     /**
-     * Draws the monster with its current animation.
+     * Draws the monster with its current animation, which blinks while the monster is immune unless it is
+     * dying, then its health bar.
      *
      * @param canvas (Canvas): drawing target, not null
      */
@@ -374,6 +383,7 @@ public class Monster extends ICSlimeCharacter implements Interactor {
         if (isVisible() || currentState == State.DYING) {
             getCurrentAnimation().draw(canvas);
         }
+        healthBar.draw(canvas);
     }
 
     /**
@@ -498,8 +508,8 @@ public class Monster extends ICSlimeCharacter implements Interactor {
      */
     private void loseHealth() {
         if (currentState != State.DYING) {
-            healthPoints -= DAMAGE;
-            if (healthPoints <= 0) {
+            healthBar.decrease(DAMAGE);
+            if (healthBar.isOff()) {
                 startDying();
             }
         }
@@ -686,6 +696,17 @@ public class Monster extends ICSlimeCharacter implements Interactor {
             area.unregisterActor(this);
             dead = true;
             area.registerActor(new Coin(area, deathPosition, this.strength.getCoinDropped()));
+        }
+    }
+
+    /**
+     * Kills the monster at once, whatever its health points and its immunity: its health bar is emptied
+     * and it starts dying. Nothing happens if it is already dying.
+     */
+    public void kill() {
+        if (currentState != State.DYING) {
+            healthBar.clear();
+            startDying();
         }
     }
 
