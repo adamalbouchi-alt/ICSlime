@@ -452,6 +452,24 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /**
+     * Gives the direction in which the player has pushed a target long enough, and asks for
+     * the timer of this direction to be reset at the next update.
+     *
+     * @param target    (Vector): position of the pushed target, not null
+     * @param threshold (float): time the key has to be held down, in seconds
+     * @return (Orientation): the push direction, or null if the target is not pushed long enough,
+     *         if it is not aligned with the player, or if the player is attacking or dead
+     */
+    private Orientation completedPush(Vector target, float threshold) {
+        Orientation orientation = pushOrientation(target);
+        if (!isFree() || orientation == null || orientationDownFor.get(orientation) < threshold) {
+            return null;
+        }
+        resetOrientationDownFor.put(orientation, true);
+        return orientation;
+    }
+
+    /**
      * Gives the wealth of the player.
      *
      * @return (int): the wealth, between 0 and MAX_MONEY
@@ -592,12 +610,8 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
          */
         @Override
         public void interactWith(Stone stone, boolean isCellInteraction) {
-            if (!isCellInteraction) {
-                Orientation orientation = pushOrientation(stone.getPosition());
-                if (orientationDownFor.get(orientation) >= STONE_HOLD_THRESHOLD) {
-                    stone.destroy();
-                    resetOrientationDownFor.put(orientation, true);
-                }
+            if (!isCellInteraction && completedPush(stone.getPosition(), STONE_HOLD_THRESHOLD) != null) {
+                stone.destroy();
             }
         }
 
@@ -624,10 +638,9 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
         @Override
         public void interactWith(Block block, boolean isCellInteraction) {
             if (!isCellInteraction) {
-                Orientation orientation = pushOrientation(block.getPosition());
-                if (orientationDownFor.get(orientation) >= BLOCK_HOLD_THRESHOLD) {
+                Orientation orientation = completedPush(block.getPosition(), BLOCK_HOLD_THRESHOLD);
+                if (orientation != null) {
                     block.push(orientation, pushForce(orientation));
-                    resetOrientationDownFor.put(orientation, true);
                 }
             }
         }
