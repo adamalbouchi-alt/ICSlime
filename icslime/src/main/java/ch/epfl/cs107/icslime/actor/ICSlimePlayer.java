@@ -176,7 +176,9 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
      */
     @Override
     public void draw(Canvas canvas) {
-        getCurrentAnimation().draw(canvas);
+        if (isVisible()) {
+            getCurrentAnimation().draw(canvas);
+        }
         hud.draw(canvas);
     }
 

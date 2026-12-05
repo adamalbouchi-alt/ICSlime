@@ -77,6 +77,17 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
     }
 
     /**
+     * Removes one fragment, even the last one of its type.
+     *
+     * @param type (FragmentType): type of the fragment, not null
+     */
+    private void removeFragmentNoLimit(FragmentType type) {
+        if (getFragmentsCount(type) >= 1) {
+            fragmentCollection.put(type, getFragmentsCount(type) - 1);
+        }
+    }
+
+    /**
      * Gives the number of fragments of a type.
      *
      * @param type (FragmentType): type of the fragments, not null
@@ -218,5 +229,24 @@ public abstract class FragmentedCharacter extends ICSlimeCharacter implements So
      */
     protected int getCurrentWidth() {
         return currentWidth;
+    }
+
+    /**
+     * Makes the character lose one red fragment, and die if it has none left.
+     *
+     * @param effect (StatusEffect): effect of the damage, not null
+     */
+    @Override
+    protected void applyDamage(StatusEffect effect) {
+        removeFragmentNoLimit(FragmentType.RED);
+        if (getFragmentsCount(FragmentType.RED) <= 0) {
+            die();
+        }
+    }
+
+    /**
+     * Called when the character has no red fragment left. Does nothing by default.
+     */
+    protected void die() {
     }
 }
