@@ -1,10 +1,10 @@
 package ch.epfl.cs107.icslime.actor.obstacles;
 
+import ch.epfl.cs107.icslime.actor.util.CellUtils;
 import ch.epfl.cs107.play.areagame.actor.AreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static ch.epfl.cs107.play.math.Orientation.DOWN;
@@ -41,13 +41,7 @@ public abstract class Obstacle extends AreaEntity {
      */
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
-        List<DiscreteCoordinates> cells = new ArrayList<>();
-        for (int w = 0; w < width; w++) {
-            for (int h = 0; h < length; h++) {
-                cells.add(getCurrentMainCellCoordinates().jump(w, h));
-            }
-        }
-        return cells;
+        return CellUtils.rectangle(getCurrentMainCellCoordinates(), width, length);
     }
 
     /**

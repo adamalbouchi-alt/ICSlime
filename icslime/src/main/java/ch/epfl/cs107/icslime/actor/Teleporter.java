@@ -1,5 +1,6 @@
 package ch.epfl.cs107.icslime.actor;
 
+import ch.epfl.cs107.icslime.actor.util.CellUtils;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
@@ -8,7 +9,6 @@ import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.signal.logic.Logic;
 import ch.epfl.cs107.play.window.Canvas;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -45,15 +45,9 @@ public class Teleporter extends Door {
      * @return (DiscreteCoordinates[]): the other cells, empty for a 1x1 rectangle
      */
     private static DiscreteCoordinates[] cellsRectangle(DiscreteCoordinates position, int width, int height) {
-        List<DiscreteCoordinates> rectangle = new ArrayList<>();
-        for (int i = 0; i < width; i++) {
-            for (int j = 0; j < height; j++) {
-                if (!(i == 0 && j == 0)) {
-                    rectangle.add(position.jump(i, j));
-                }
-            }
-        }
-        return rectangle.toArray(new DiscreteCoordinates[0]);
+        List<DiscreteCoordinates> otherCells = CellUtils.rectangle(position, width, height);
+        otherCells.remove(position);
+        return otherCells.toArray(new DiscreteCoordinates[0]);
     }
 
     /**

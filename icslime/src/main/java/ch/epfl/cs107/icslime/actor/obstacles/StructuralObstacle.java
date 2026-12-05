@@ -1,8 +1,12 @@
 package ch.epfl.cs107.icslime.actor.obstacles;
 
+import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.window.Canvas;
 
 /**
  * A static, decorative obstacle (tree, rock, cactus, igloo, ...) placed on the area grid.
@@ -27,19 +31,40 @@ import ch.epfl.cs107.play.math.DiscreteCoordinates;
  * premier plan, afin de recouvrir visuellement les acteurs qui passent derrière eux.
  */
 public final class StructuralObstacle extends Obstacle {
+    /** Gap between the index of a variant (from 0) and the number of its image (from 1). */
     private final static int SPRITE_INDEX_OFFSET = 1;
+
+    /** Drawing depth of the structures: in front of the actors. */
     private final static float FOREGROUND_DEPTH = 1000f;
 
-    // TODO: constructeur à implémenter
+    /** Image of the structure. */
+    private final Sprite sprite;
+
     /**
      * StructuralObstacle constructor
+     *
+     * @param area         (Area): owner area, not null
+     * @param position     (DiscreteCoordinates): position of the main cell, not null
+     * @param type         (Type): kind of structure, not null
+     * @param variantIndex (int): index of the visual variant, from 0 to the number of variants of the type (excluded)
+     */
+    public StructuralObstacle(Area area, DiscreteCoordinates position, Type type, int variantIndex) {
+        super(area, position, type.width, type.length);
+        Type.SpriteConfig config = type.configs[variantIndex];
+        String spriteName = "icslime/structure/" + type.folderName + (variantIndex + SPRITE_INDEX_OFFSET);
+        sprite = new Sprite(spriteName, config.width, config.height, this, null,
+                new Vector(config.anchorX, config.anchorY), 1f, FOREGROUND_DEPTH);
+    }
+
+    /**
+     * StructuralObstacle constructor with a visual variant drawn at random
      *
      * @param area     (Area): owner area, not null
      * @param position (DiscreteCoordinates): position of the main cell, not null
      * @param type     (Type): kind of structure, not null
      */
     public StructuralObstacle(Area area, DiscreteCoordinates position, Type type) {
-        super(area, position, type.width, type.length);
+        this(area, position, type, RandomGenerator.RANDOM.nextInt(type.configs.length));
     }
 
     /**
@@ -50,10 +75,18 @@ public final class StructuralObstacle extends Obstacle {
      */
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        // Nothing to do yet
+        // A structure is only a decoration: no actor needs to interact with it
     }
 
-
+    /**
+     * Draws the structure.
+     *
+     * @param canvas (Canvas): drawing target, not null
+     */
+    @Override
+    public void draw(Canvas canvas) {
+        sprite.draw(canvas);
+    }
 
     /**
      * The different kinds of StructuralObstacles that can be placed in an area.

@@ -65,8 +65,7 @@ public final class DarkAnteroom extends ICSlimeArea {
 
         registerActor(new Teleporter(this, "DiamondLand", new DiscreteCoordinates(5, 5), Logic.TRUE,
                 new DiscreteCoordinates(2, 2), 1, 1));
-        // (15, 16), given by the statement, is a water cell in DiamondLand
-        registerActor(new Teleporter(this, "DiamondLand", new DiscreteCoordinates(10, 10), puzzleSignal,
+        registerActor(new Teleporter(this, "Island", new DiscreteCoordinates(15, 16), puzzleSignal,
                 new DiscreteCoordinates(14, 14), 2, 2));
     }
 
