@@ -1,8 +1,8 @@
 <strings id="welcome">
-    <string name="game_name">Bienvenue dans le labyrinthe ICMaze ! → Entrée pour continuer</string>
-    <string name="game_name">Déplace ton héros avec les flèches directionnelles.</string>
-    <string name="game_name">Attaque avec la touche ESPACE ; Interagis avec les portails avec E.</string>
-    <string name="game_name">Traverse les salles, ramasse des clés et ouvre les portails pour progresser.</string>
-    <string name="game_name">Fais attention : certains monstres dorment, d’autres patrouillent, et les plus dangereux te traquent !</string>
-    <string name="game_name">Bonne aventure !</string>
+    <string name="welcome_1">Il était une fois deux slimes inséparables, heureux au Paradise. (Entrée : message suivant)</string>
+    <string name="welcome_2">Une tempête de ténèbres les a séparés et t'a jeté dans la sombre DarkAnteroom.</string>
+    <string name="welcome_3">Ton âme sœur t'attend au Paradise, mais les monstres du BattleField gardent la route.</string>
+    <string name="welcome_4">Traverse les salles, franchis les portails, et retrouve-la avant que la nuit ne tombe.</string>
+    <string name="welcome_5">Déplace-toi avec Z, Q, S et D. Attaque avec J. Lance des fragments avec R, G et B.</string>
+    <string name="welcome_6">T change ton type de slime. P met en pause, E recommence. Bonne chance !</string>
 </strings>
