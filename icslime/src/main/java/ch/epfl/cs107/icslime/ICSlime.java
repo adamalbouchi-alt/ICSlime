@@ -2,6 +2,7 @@ package ch.epfl.cs107.icslime;
 
 import ch.epfl.cs107.icslime.actor.Door;
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
+import ch.epfl.cs107.icslime.actor.util.Cooldown;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.maps.BattleField;
 import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
@@ -27,6 +28,9 @@ public final class ICSlime extends AreaGame {
     /** Title of the area in which the game starts. */
     private static final String STARTING_AREA = "DarkAnteroom";
 
+    /** Time between the end of the game (death or victory) and the display of its menu, in seconds. */
+    private static final float END_DELAY = 3f;
+
     /** The main character of the game. */
     private ICSlimePlayer player;
 
@@ -35,6 +39,9 @@ public final class ICSlime extends AreaGame {
 
     /** The dialog which is currently displayed, null if there is none. */
     private Dialog dialog = null;
+
+    /** Delay before the end menu is displayed, so that the end of the game can be seen. */
+    private final Cooldown endDelay = new Cooldown(END_DELAY);
 
     /**
      * Gives the title of the game.
@@ -60,6 +67,7 @@ public final class ICSlime extends AreaGame {
             dialog = new Dialog("welcome");
             requestResume();
             gameOver = false;
+            endDelay.reset();
             setPauseMenu(new ICSlimeMenu("PAUSE", true));
             createAreas();
             initArea(STARTING_AREA);
@@ -89,7 +97,7 @@ public final class ICSlime extends AreaGame {
             return;
         }
         super.update(deltaTime);
-        endGameIfOver();
+        endGameIfOver(deltaTime);
         pauseIfPressed(keyboard);
         resetIfPressed(keyboard);
         if (player.getPassedDoor() != null) {
@@ -157,11 +165,16 @@ public final class ICSlime extends AreaGame {
     }
 
     /**
-     * Ends the game when the player dies or wins: displays the corresponding menu, which
-     * cannot be closed with the pause key, and pauses the game. Does nothing if the game is already over.
+     * Ends the game when the player dies or wins: once the end delay is over, displays the corresponding
+     * menu, which cannot be closed with the pause key, and pauses the game. Does nothing if the game is already over.
+     *
+     * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
-    private void endGameIfOver() {
+    private void endGameIfOver(float deltaTime) {
         if (gameOver) {
+            return;
+        }
+        if ((player.isDead() || player.hasWon()) && !endDelay.ready(deltaTime)) {
             return;
         }
         if (player.isDead()) {
