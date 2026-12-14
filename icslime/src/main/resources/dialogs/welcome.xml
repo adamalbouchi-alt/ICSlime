@@ -1,8 +1,13 @@
 <strings id="welcome">
-    <string name="welcome_1">Il était une fois deux slimes inséparables, heureux au Paradise. (Entrée : message suivant)</string>
-    <string name="welcome_2">Une tempête de ténèbres les a séparés et t'a jeté dans la sombre DarkAnteroom.</string>
-    <string name="welcome_3">Ton âme sœur t'attend au Paradise, mais les monstres du BattleField gardent la route.</string>
-    <string name="welcome_4">Traverse les salles, franchis les portails, et retrouve-la avant que la nuit ne tombe.</string>
-    <string name="welcome_5">Déplace-toi avec Z, Q, S et D. Attaque avec J. Lance des fragments avec R, G et B.</string>
-    <string name="welcome_6">T change ton type de slime. P met en pause, E recommence. Bonne chance !</string>
+    <string name="welcome_1">Entrée pour continuer. Au Paradise, deux slimes grandissaient, inséparables depuis leur éclosion.</string>
+    <string name="welcome_2">Puis vint la tempête de ténèbres. Un éclair, un vent glacé, et ton âme sœur disparut dans la nuit.</string>
+    <string name="welcome_3">Tu t'es réveillé seul dans la DarkAnteroom, un vestibule froid où ne brille aucun cristal.</string>
+    <string name="welcome_4">Au loin, le Paradise pulse comme un cœur. Elle t'attend, mais la route est semée d'épreuves.</string>
+    <string name="welcome_5">Deux chemins mènent à elle : l'un exige de la force, l'autre de la ruse et de trois leviers.</string>
+    <string name="welcome_6">Si tu choisis la ruse, deux voix s'adresseront à toi.</string>
+    <string name="welcome_7">Une voix pressante glisse : Pourquoi t'user ? Renverse les trois gardiens, et fonce !</string>
+    <string name="welcome_8">Une voix ancienne murmure : Deux gardiens s'inclinent aux bords, un seul reste debout au milieu.</string>
+    <string name="welcome_9">Choisis ta voix, petit slime. Le Paradise ne pardonne pas aux imprudents.</string>
+    <string name="welcome_10">Bouge avec Z, Q, S et D, frappe avec J, lance des fragments avec R, G et B.</string>
+    <string name="welcome_11">T change ton type de slime. P met en pause, E recommence. Bonne chance !</string>
 </strings>
