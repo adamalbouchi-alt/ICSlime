@@ -110,7 +110,7 @@ public final class Lever extends AreaEntity implements Logic {
     }
 
     /**
-     * Indicates whether the lever accepts distant interactions: the player switches it by pushing it.
+     * Indicates whether the lever accepts distance interactions: the player switches it by pushing it.
      *
      * @return (boolean): always true
      */

@@ -109,7 +109,7 @@ public final class FriendlySlime extends NonPlayableSlime {
     }
 
     /**
-     * Indicates whether the slime accepts distant interactions: the player meets it by facing it.
+     * Indicates whether the slime accepts distance interactions: the player meets it by facing it.
      *
      * @return (boolean): always true
      */

@@ -25,7 +25,7 @@ public final class BabySlime extends NonPlayableSlime {
     }
 
     /**
-     * Indicates whether the baby slime accepts distant interactions.
+     * Indicates whether the baby slime accepts distance interactions.
      *
      * @return (boolean): always false
      */

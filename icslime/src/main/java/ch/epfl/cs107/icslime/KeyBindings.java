@@ -15,6 +15,7 @@ public final class KeyBindings {
     public static final int SPAWN_MONSTER = M;
     public static final int NEXT_SLIME_TYPE = T;
     public static final int NEXT_DIALOG = ENTER;
+    public static final int SKIP_DIALOG = ESCAPE;
 
     private KeyBindings() {
     }

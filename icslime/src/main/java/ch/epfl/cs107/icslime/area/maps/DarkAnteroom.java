@@ -16,7 +16,8 @@ import ch.epfl.cs107.play.signal.logic.And;
 import ch.epfl.cs107.play.signal.logic.Logic;
 
 /**
- * A specific ICSlime area
+ * The starting area of the game, whose grid comes from an image. It holds coins, stones, fragments and blocks,
+ * a teleporter to DiamondLand, and two pressure plates which open a teleporter to Island once both are activated.
  */
 public final class DarkAnteroom extends ICSlimeArea {
 

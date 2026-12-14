@@ -22,7 +22,7 @@ import static ch.epfl.cs107.icslime.actor.util.RandomGenerator.RANDOM;
 public class MonsterWave extends AreaEntity implements Logic {
 
     /** Difficulty of the wave. */
-    private final Difficulty level;
+    private final Difficulty difficulty;
 
     /** Radius, in cells, of the square zone around the wave where the monsters can appear. */
     private final int radius;
@@ -39,16 +39,16 @@ public class MonsterWave extends AreaEntity implements Logic {
     /**
      * Creates a wave of monsters.
      *
-     * @param area     (Area): owner area, not null
-     * @param position (DiscreteCoordinates): position of the wave, not null
-     * @param signal   (Logic): signal which triggers the wave, not null
-     * @param level    (Difficulty): difficulty of the wave, not null
-     * @param radius   (int): radius, in cells, of the zone where the monsters can appear, positive
+     * @param area       (Area): owner area, not null
+     * @param position   (DiscreteCoordinates): position of the wave, not null
+     * @param signal     (Logic): signal which triggers the wave, not null
+     * @param difficulty (Difficulty): difficulty of the wave, not null
+     * @param radius     (int): radius, in cells, of the zone where the monsters can appear, positive
      */
-    public MonsterWave(Area area, DiscreteCoordinates position, Logic signal, Difficulty level, int radius) {
+    public MonsterWave(Area area, DiscreteCoordinates position, Logic signal, Difficulty difficulty, int radius) {
         super(area, Orientation.DOWN, position);
         this.signal = signal;
-        this.level = level;
+        this.difficulty = difficulty;
         this.radius = radius;
     }
 
@@ -81,13 +81,13 @@ public class MonsterWave extends AreaEntity implements Logic {
         HARD(0, 2, 2);
 
         /** Number of weak monsters of the wave. */
-        public final int weakMonsters;
+        private final int weakMonsters;
 
         /** Number of monsters of medium strength of the wave. */
-        public final int mediumMonsters;
+        private final int mediumMonsters;
 
         /** Number of strong monsters of the wave. */
-        public final int strongMonsters;
+        private final int strongMonsters;
 
         /**
          * Creates a difficulty level.
@@ -100,6 +100,33 @@ public class MonsterWave extends AreaEntity implements Logic {
             this.weakMonsters = weakMonsters;
             this.mediumMonsters = mediumMonsters;
             this.strongMonsters = strongMonsters;
+        }
+
+        /**
+         * Gives the number of weak monsters of the wave.
+         *
+         * @return (int): the number of weak monsters, not negative
+         */
+        public int getWeakMonsters() {
+            return weakMonsters;
+        }
+
+        /**
+         * Gives the number of monsters of medium strength of the wave.
+         *
+         * @return (int): the number of monsters of medium strength, not negative
+         */
+        public int getMediumMonsters() {
+            return mediumMonsters;
+        }
+
+        /**
+         * Gives the number of strong monsters of the wave.
+         *
+         * @return (int): the number of strong monsters, not negative
+         */
+        public int getStrongMonsters() {
+            return strongMonsters;
         }
     }
 
@@ -134,7 +161,7 @@ public class MonsterWave extends AreaEntity implements Logic {
     }
 
     /**
-     * Indicates whether the wave accepts distant interactions.
+     * Indicates whether the wave accepts distance interactions.
      *
      * @return (boolean): always false
      */
@@ -189,9 +216,9 @@ public class MonsterWave extends AreaEntity implements Logic {
         // The cells which are not free, or already taken by a monster of the wave, are no longer candidates
         List<DiscreteCoordinates> candidates = CellUtils.rectangle(
                 getCurrentMainCellCoordinates().jump(-radius, -radius), 2 * radius + 1, 2 * radius + 1);
-        spawn(Monster.Strength.WEAK, level.weakMonsters, candidates);
-        spawn(Monster.Strength.MEDIUM, level.mediumMonsters, candidates);
-        spawn(Monster.Strength.STRONG, level.strongMonsters, candidates);
+        spawn(Monster.Strength.WEAK, difficulty.getWeakMonsters(), candidates);
+        spawn(Monster.Strength.MEDIUM, difficulty.getMediumMonsters(), candidates);
+        spawn(Monster.Strength.STRONG, difficulty.getStrongMonsters(), candidates);
     }
 
     /**

@@ -410,7 +410,7 @@ public class Monster extends ICSlimeCharacter implements Interactor {
      * in a random direction; a chasing monster runs towards its target; an attacking monster faces
      * its target until its attack is over; a fleeing monster runs away from its target; a dying monster
      * leaves its area once its death animation is over; its animation is updated too.
-     * A monster forgets its target if it is dead.
+     * A monster forgets its target if this target is dead.
      * A stunned monster does nothing but die; a burning monster is hurt once in the middle of the effect.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative

@@ -1,6 +1,5 @@
 package ch.epfl.cs107.icslime;
 
-import ch.epfl.cs107.icslime.actor.Door;
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.icslime.actor.util.Cooldown;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
@@ -82,7 +81,7 @@ public final class ICSlime extends AreaGame {
 
     /**
      * Makes the current dialog go on when the corresponding key is pressed and removes it when it
-     * is completed. Then updates the game, and therefore its current area, ends the game if the
+     * is completed or skipped. Then updates the game, and therefore its current area, ends the game if the
      * player is dead or has won, pauses it if requested, resets it if requested and changes the
      * area if the player is going through a door.
      *
@@ -95,7 +94,7 @@ public final class ICSlime extends AreaGame {
             if (keyboard.get(NEXT_DIALOG).isPressed()) {
                 dialog.update(0);
             }
-            if (dialog.isCompleted()) {
+            if (dialog.isCompleted() || keyboard.get(SKIP_DIALOG).isPressed()) {
                 dialog = null;
             }
             return;
@@ -104,7 +103,7 @@ public final class ICSlime extends AreaGame {
         endGameIfOver(deltaTime);
         pauseIfPressed(keyboard);
         resetIfPressed(keyboard);
-        if (player.getPassedDoor() != null) {
+        if (player.isPassingDoor()) {
             switchArea();
         }
     }
@@ -137,16 +136,17 @@ public final class ICSlime extends AreaGame {
      * An area which has already been visited keeps its state.
      */
     private void switchArea() {
-        Door door = player.getPassedDoor();
+        String destination = player.getDoorDestination();
+        DiscreteCoordinates arrival = player.getDoorArrival();
         player.leaveArea();
-        ICSlimeArea area = (ICSlimeArea) setCurrentArea(door.getDestination(), false);
-        player.enterArea(area, door.getArrival());
+        ICSlimeArea area = (ICSlimeArea) setCurrentArea(destination, false);
+        player.enterArea(area, arrival);
         player.resetPassedDoor();
     }
 
     /**
-     * Restarts the game, as at its first launch, when the reset key is pressed
-     * and the game is not paused.
+     * Restarts the game, as at its first launch, when the reset key is pressed and the game
+     * is not paused, or is over.
      *
      * @param keyboard (Keyboard): keyboard of the game, not null
      */

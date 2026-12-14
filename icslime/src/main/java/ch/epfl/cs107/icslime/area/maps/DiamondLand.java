@@ -32,7 +32,7 @@ public final class DiamondLand extends ICSlimeArea {
     private static final int WAVE_RADIUS = 2;
 
     /**
-     * DiamondLand constructor: its grid is a diamond of meadow surrounded by water.
+     * DiamondLand constructor: its grid is a diamond of snow surrounded by water.
      */
     public DiamondLand() {
         super(BehaviorFactory.Diamond(

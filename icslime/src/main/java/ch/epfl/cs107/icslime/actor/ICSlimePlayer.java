@@ -57,9 +57,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     /** Time a key has to be held to push a stone, in seconds. */
     private static final float STONE_HOLD_THRESHOLD = 0.5f;
 
-    /**
-     * Time for which a direction key has to be held down to push a block, in seconds.
-     */
+    /** Time for which a direction key has to be held down to push a block, in seconds. */
     private static final float BLOCK_HOLD_THRESHOLD = 0.5f;
 
     /** Time for which a direction key has to be held down to switch a lever, in seconds. */
@@ -349,15 +347,6 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /**
-     * Gives the category of the slime.
-     *
-     * @return (SlimeType): the category of the slime, not null
-     */
-    public SlimeType getSlimeType() {
-        return slimeType;
-    }
-
-    /**
      * Interacts with an interactable by letting the handler of the player manage it.
      *
      * @param other             (Interactable): the interactable, not null
@@ -466,7 +455,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /**
-     * Gives the direction in which the player has pushed a target long enough, and asks for
+     * Consumes a push which has lasted long enough: gives its direction and asks for
      * the timer of this direction to be reset at the next update.
      *
      * @param target    (Vector): position of the pushed target, not null
@@ -474,7 +463,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
      * @return (Orientation): the push direction, or null if the target is not pushed long enough,
      *         if it is not aligned with the player, or if the player is attacking or dead
      */
-    private Orientation completedPush(Vector target, float threshold) {
+    private Orientation consumePush(Vector target, float threshold) {
         Orientation orientation = pushOrientation(target);
         if (!isFree() || orientation == null || orientationDownFor.get(orientation) < threshold) {
             return null;
@@ -550,12 +539,32 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /**
-     * Gives the door which the player is going through.
+     * Indicates whether the player is going through a door.
      *
-     * @return (Door): the door, or null if there is none
+     * @return (boolean): true if the player is going through a door
      */
-    public Door getPassedDoor() {
-        return passedDoor;
+    public boolean isPassingDoor() {
+        return passedDoor != null;
+    }
+
+    /**
+     * Gives the title of the destination area of the door which the player is going through.
+     * Only meaningful if isPassingDoor() is true.
+     *
+     * @return (String): the title of the destination area, not null
+     */
+    public String getDoorDestination() {
+        return passedDoor.getDestination();
+    }
+
+    /**
+     * Gives the arrival position of the door which the player is going through.
+     * Only meaningful if isPassingDoor() is true.
+     *
+     * @return (DiscreteCoordinates): the arrival position in the destination area, not null
+     */
+    public DiscreteCoordinates getDoorArrival() {
+        return passedDoor.getArrival();
     }
 
     /**
@@ -626,7 +635,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
          */
         @Override
         public void interactWith(Stone stone, boolean isCellInteraction) {
-            if (!isCellInteraction && completedPush(stone.getPosition(), STONE_HOLD_THRESHOLD) != null) {
+            if (!isCellInteraction && consumePush(stone.getPosition(), STONE_HOLD_THRESHOLD) != null) {
                 stone.destroy();
             }
         }
@@ -654,7 +663,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
         @Override
         public void interactWith(Block block, boolean isCellInteraction) {
             if (!isCellInteraction) {
-                Orientation orientation = completedPush(block.getPosition(), BLOCK_HOLD_THRESHOLD);
+                Orientation orientation = consumePush(block.getPosition(), BLOCK_HOLD_THRESHOLD);
                 if (orientation != null) {
                     block.push(orientation, pushForce(orientation));
                 }
@@ -683,7 +692,7 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
          */
         @Override
         public void interactWith(Lever lever, boolean isCellInteraction) {
-            if (!isCellInteraction && completedPush(lever.getPosition(), LEVER_HOLD_THRESHOLD) != null) {
+            if (!isCellInteraction && consumePush(lever.getPosition(), LEVER_HOLD_THRESHOLD) != null) {
                 lever.toggle();
             }
         }

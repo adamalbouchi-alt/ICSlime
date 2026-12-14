@@ -75,7 +75,7 @@ public class Door extends AreaEntity {
     /**
      * Indicates whether the door accepts contact interactions.
      *
-     * @return (boolean): true if it accepts them
+     * @return (boolean): true if the door is open
      */
     @Override
     public boolean isCellInteractable() {

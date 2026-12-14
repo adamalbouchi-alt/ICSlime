@@ -112,15 +112,6 @@ public abstract class ICSlimeCharacter extends MovableAreaEntity {
     }
 
     /**
-     * Indicates whether the character is immune to damage.
-     *
-     * @return (boolean): true if the character is immune
-     */
-    public boolean isImmune() {
-        return isImmune;
-    }
-
-    /**
      * Indicates whether the character has to be drawn at this moment.
      *
      * @return (boolean): false during the hidden phases of the blinking

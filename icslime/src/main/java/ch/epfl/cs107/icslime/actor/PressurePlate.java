@@ -103,7 +103,7 @@ public class PressurePlate extends AreaEntity implements Logic {
     /**
      * Indicates whether the pressure plate accepts contact interactions.
      *
-     * @return (boolean): true if it accepts them
+     * @return (boolean): always true
      */
     @Override
     public boolean isCellInteractable() {

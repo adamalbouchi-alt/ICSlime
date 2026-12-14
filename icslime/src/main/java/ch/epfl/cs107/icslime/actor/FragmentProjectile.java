@@ -32,7 +32,7 @@ public class FragmentProjectile extends MovableAreaEntity implements SoftBody, I
     /** Type of the thrown fragment. */
     private final FragmentType fragmentType;
 
-    /** Indicates whether the projectile is stopped, in which case it no longer moves. */
+    /** Indicates whether the projectile is stopped, by a monster or by a cell it cannot enter. */
     private boolean stopped;
 
     /** Handler of the interactions of the projectile. */
@@ -159,7 +159,7 @@ public class FragmentProjectile extends MovableAreaEntity implements SoftBody, I
 
     /**
      * Moves the projectile straight ahead and turns it into a collectable fragment
-     * once it can no longer move.
+     * once it is stopped, by a monster or by a cell it cannot enter.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
@@ -167,7 +167,10 @@ public class FragmentProjectile extends MovableAreaEntity implements SoftBody, I
     public void update(float deltaTime) {
         super.update(deltaTime);
         if (!isDisplacementOccurs()) {
-            if (stopped || !move(MOVE_DURATION)) {
+            if (!stopped) {
+                stopped = !move(MOVE_DURATION);
+            }
+            if (stopped) {
                 getOwnerArea().unregisterActor(this);
                 getOwnerArea().registerActor(
                         new Fragment(getOwnerArea(), getCurrentMainCellCoordinates(), fragmentType));
@@ -183,7 +186,7 @@ public class FragmentProjectile extends MovableAreaEntity implements SoftBody, I
 
         /**
          * Hurts a monster which the projectile sees in front of it: a red fragment kills it,
-         * the others hurt it with a standard damage.
+         * the others hurt it with a standard damage. The projectile then stops.
          *
          * @param monster           (Monster): the monster, not null
          * @param isCellInteraction (boolean): true for a contact interaction
@@ -196,6 +199,7 @@ public class FragmentProjectile extends MovableAreaEntity implements SoftBody, I
                 } else {
                     monster.damage(StatusEffect.NONE);
                 }
+                stopped = true;
             }
         }
     }

@@ -14,6 +14,12 @@ public final class Tile extends Entity {
     /** Drawing depth of the tiles: lower values are drawn first, so the ground stays under the other actors. */
     private static final int DEPTH = -2;
 
+    /**
+     * Width and height of the image of a tile, in cells: a little more than one cell,
+     * so that no line appears between two tiles.
+     */
+    private static final float SIZE = 1.1f;
+
     /** Image of the tile. */
     private final Sprite sprite;
 
@@ -24,7 +30,7 @@ public final class Tile extends Entity {
      */
     public Tile(ICSlimeBehavior.ICSlimeCell cell) {
         super(cell.getCurrentCells().getFirst().toVector());
-        sprite = new Sprite(cell.getSpriteName(), 1f, 1f, this,
+        sprite = new Sprite(cell.getSpriteName(), SIZE, SIZE, this,
                 null, Vector.ZERO, 1f, DEPTH);
     }
 

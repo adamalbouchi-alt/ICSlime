@@ -1,6 +1,7 @@
 package ch.epfl.cs107.icslime.actor.obstacles;
 
 import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
+import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.Sprite;
@@ -75,7 +76,7 @@ public final class StructuralObstacle extends Obstacle {
      */
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        // A structure is only a decoration: no actor needs to interact with it
+        ((ICSlimeInteractionHandler) v).interactWith(this, isCellInteraction);
     }
 
     /**

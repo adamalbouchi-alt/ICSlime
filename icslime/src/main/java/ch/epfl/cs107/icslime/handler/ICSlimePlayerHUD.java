@@ -71,7 +71,6 @@ public final class ICSlimePlayerHUD implements Graphics {
         this.player = player;
     }
 
-
     @Override
     public void draw(Canvas canvas) {
         double width = canvas.getTransform().getX().getX();

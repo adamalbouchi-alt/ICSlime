@@ -12,6 +12,7 @@ import ch.epfl.cs107.icslime.actor.collectable.Fragment;
 import ch.epfl.cs107.icslime.actor.harmful.Monster;
 import ch.epfl.cs107.icslime.actor.obstacles.Block;
 import ch.epfl.cs107.icslime.actor.obstacles.Stone;
+import ch.epfl.cs107.icslime.actor.obstacles.StructuralObstacle;
 import ch.epfl.cs107.icslime.area.ICSlimeBehavior;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 
@@ -135,5 +136,14 @@ public interface ICSlimeInteractionHandler extends AreaInteractionVisitor {
      * @param isCellInteraction (boolean): true for a contact interaction
      */
     default void interactWith(Lever lever, boolean isCellInteraction) {
+    }
+
+    /**
+     * Handles an interaction with a structural obstacle.
+     *
+     * @param obstacle          (StructuralObstacle): the structural obstacle, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
+    default void interactWith(StructuralObstacle obstacle, boolean isCellInteraction) {
     }
 }
