@@ -2,7 +2,9 @@ package ch.epfl.cs107.icslime.handler;
 
 import ch.epfl.cs107.icslime.actor.Door;
 import ch.epfl.cs107.icslime.actor.FragmentProjectile;
+import ch.epfl.cs107.icslime.actor.FriendlySlime;
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
+import ch.epfl.cs107.icslime.actor.Lever;
 import ch.epfl.cs107.icslime.actor.PressurePlate;
 import ch.epfl.cs107.icslime.actor.Teleporter;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
@@ -115,5 +117,23 @@ public interface ICSlimeInteractionHandler extends AreaInteractionVisitor {
      * @param isCellInteraction (boolean): true for a contact interaction
      */
     default void interactWith(Monster monster, boolean isCellInteraction) {
+    }
+
+    /**
+     * Handles an interaction with a friendly slime.
+     *
+     * @param friendlySlime     (FriendlySlime): the friendly slime, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
+    default void interactWith(FriendlySlime friendlySlime, boolean isCellInteraction) {
+    }
+
+    /**
+     * Handles an interaction with a lever.
+     *
+     * @param lever             (Lever): the lever, not null
+     * @param isCellInteraction (boolean): true for a contact interaction
+     */
+    default void interactWith(Lever lever, boolean isCellInteraction) {
     }
 }

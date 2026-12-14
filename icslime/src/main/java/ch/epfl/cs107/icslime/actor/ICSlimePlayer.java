@@ -48,6 +48,9 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     /** Width and height of the drawing of a slime of one cell. */
     private static final float SIZE = 4f;
 
+    /** Anchor of the drawing of a slime of one cell. */
+    private static final Vector ANCHOR = new Vector(-1.5f, -1.5f);
+
     /** Maximal wealth of a player. */
     public static final int MAX_MONEY = 150;
 
@@ -58,6 +61,9 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
      * Time for which a direction key has to be held down to push a block, in seconds.
      */
     private static final float BLOCK_HOLD_THRESHOLD = 0.5f;
+
+    /** Time for which a direction key has to be held down to switch a lever, in seconds. */
+    private static final float LEVER_HOLD_THRESHOLD = 0.5f;
 
     /** Possible states of the player. */
     private enum PlayerState {
@@ -90,6 +96,9 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
 
     /** Wealth of the player: the total value of its collected coins, capped. */
     private int money;
+
+    /** Indicates whether the player has met the friendly slime, which wins the game. */
+    private boolean hasWon = false;
 
     /** Handler of the interactions of the player. */
     private final InteractionHandler handler = new InteractionHandler();
@@ -277,20 +286,25 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
      * Creates the animations of the player according to its category of slime.
      */
     private void createAnimations() {
-        String path = "icslime/slime/" + slimeType.folderName;
-        Vector anchor = new Vector(-1.5f, -1.5f);
-        idleAnimation = new OrientedAnimation(path + "Idle", ANIMATION_DURATION, this, anchor,
-                slimeType.order(true), IDLE_FRAMES, SIZE, SIZE,
-                slimeType.regionSize, slimeType.regionSize, true);
-        walkAnimation = new OrientedAnimation(path + "Walk", ANIMATION_DURATION, this, anchor,
-                slimeType.order(false), WALK_FRAMES, SIZE, SIZE,
-                slimeType.regionSize, slimeType.regionSize, true);
-        attackAnimation = new OrientedAnimation(path + "Attack", ANIMATION_DURATION, this, anchor,
-                slimeType.order(false), slimeType.attackFrames, SIZE, SIZE,
-                slimeType.regionSize, slimeType.regionSize, false);
-        deathAnimation = new OrientedAnimation(path + "Death", ANIMATION_DURATION, this, anchor,
-                slimeType.order(false), slimeType.deathFrames, SIZE, SIZE,
-                slimeType.regionSize, slimeType.regionSize, false);
+        idleAnimation = createAnimation("Idle", IDLE_FRAMES, true, true);
+        walkAnimation = createAnimation("Walk", WALK_FRAMES, false, true);
+        attackAnimation = createAnimation("Attack", slimeType.attackFrames, false, false);
+        deathAnimation = createAnimation("Death", slimeType.deathFrames, false, false);
+    }
+
+    /**
+     * Creates one animation of the player for its current category of slime.
+     *
+     * @param state    (String): name of the state drawn by the animation, as in the name of its images, not null
+     * @param nbFrames (int): number of images of the animation in each direction, positive
+     * @param isIdle   (boolean): true for the idle animation, whose images are ordered differently
+     * @param repeat   (boolean): true if the animation must be repeated
+     * @return (OrientedAnimation): the new animation, not null
+     */
+    private OrientedAnimation createAnimation(String state, int nbFrames, boolean isIdle, boolean repeat) {
+        return new OrientedAnimation("icslime/slime/" + slimeType.folderName + state, ANIMATION_DURATION, this,
+                ANCHOR, slimeType.order(isIdle), nbFrames, SIZE, SIZE,
+                slimeType.regionSize, slimeType.regionSize, repeat);
     }
 
     /**
@@ -494,19 +508,12 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     protected void updateVisual() {
         float imageWidth = getCurrentWidth() * SIZE;
         float imageLength = getCurrentLength() * SIZE;
-        Vector anchor = new Vector(-1.5f, -1.5f).mul(getCurrentWidth(), getCurrentLength());
-        idleAnimation.setAnchor(anchor);
-        idleAnimation.setHeight(imageLength);
-        idleAnimation.setWidth(imageWidth);
-        walkAnimation.setAnchor(anchor);
-        walkAnimation.setWidth(imageWidth);
-        walkAnimation.setHeight(imageLength);
-        attackAnimation.setAnchor(anchor);
-        attackAnimation.setHeight(imageLength);
-        attackAnimation.setWidth(imageWidth);
-        deathAnimation.setAnchor(anchor);
-        deathAnimation.setWidth(imageWidth);
-        deathAnimation.setHeight(imageLength);
+        Vector anchor = ANCHOR.mul(getCurrentWidth(), getCurrentLength());
+        for (OrientedAnimation animation : List.of(idleAnimation, walkAnimation, attackAnimation, deathAnimation)) {
+            animation.setAnchor(anchor);
+            animation.setWidth(imageWidth);
+            animation.setHeight(imageLength);
+        }
     }
 
     /**
@@ -584,6 +591,15 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
     }
 
     /**
+     * Indicates whether the player has won the game, by meeting the friendly slime.
+     *
+     * @return (boolean): true if the player has met the friendly slime
+     */
+    public boolean hasWon() {
+        return hasWon;
+    }
+
+    /**
      * Specific handler of the interactions of the player.
      */
     private class InteractionHandler implements ICSlimeInteractionHandler {
@@ -642,6 +658,33 @@ public class ICSlimePlayer extends FragmentedCharacter implements Interactor {
                 if (orientation != null) {
                     block.push(orientation, pushForce(orientation));
                 }
+            }
+        }
+
+        /**
+         * Meets the friendly slime which the player is facing, which wins the game.
+         *
+         * @param friendlySlime     (FriendlySlime): the friendly slime, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
+        @Override
+        public void interactWith(FriendlySlime friendlySlime, boolean isCellInteraction) {
+            if (!isCellInteraction && !hasWon) {
+                friendlySlime.meet();
+                hasWon = true;
+            }
+        }
+
+        /**
+         * Switches a lever which the player has pushed long enough.
+         *
+         * @param lever             (Lever): the lever, not null
+         * @param isCellInteraction (boolean): true for a contact interaction
+         */
+        @Override
+        public void interactWith(Lever lever, boolean isCellInteraction) {
+            if (!isCellInteraction && completedPush(lever.getPosition(), LEVER_HOLD_THRESHOLD) != null) {
+                lever.toggle();
             }
         }
 
