@@ -24,14 +24,19 @@ public class ICSlimeMenu extends PauseMenu {
     /** Text displayed by the menu. */
     private final TextGraphics menuGraphics;
 
+    /** Whether the pause key closes the menu: true for the pause, false for the end of the game. */
+    private final boolean closable;
+
     /**
-     * ICSlimeMenu constructor
+     * Creates a menu which displays a text in the middle of the screen.
      *
-     * @param text (String): the text to display in the middle of the screen, not null
+     * @param text     (String): the text to display in the middle of the screen, not null
+     * @param closable (boolean): true if the pause key closes the menu, false otherwise
      */
-    public ICSlimeMenu(String text) {
+    public ICSlimeMenu(String text, boolean closable) {
         menuGraphics = new TextGraphics(text, FONT_SIZE, Color.WHITE, null, 0f, false, false,
                 TEXT_ANCHOR, TextAlign.Horizontal.CENTER, TextAlign.Vertical.MIDDLE, 1.0f, 0f);
+        this.closable = closable;
     }
 
     /**
@@ -45,15 +50,25 @@ public class ICSlimeMenu extends PauseMenu {
     }
 
     /**
-     * Updates the menu: draws it, and resumes the game when the pause key is pressed.
+     * Updates the menu: draws it, and resumes the game when the pause key is pressed
+     * and the menu is closable.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
     @Override
     public void update(float deltaTime) {
         super.update(deltaTime);
-        if (getKeyboard().get(KeyBindings.PAUSE_GAME).isPressed()) {
+        if (getKeyboard().get(KeyBindings.PAUSE_GAME).isPressed() && isClosable()) {
             getOwner().requestResume();
         }
+    }
+
+    /**
+     * Tells whether the pause key closes the menu.
+     *
+     * @return (boolean): true if the menu can be closed with the pause key
+     */
+    private boolean isClosable() {
+        return closable;
     }
 }

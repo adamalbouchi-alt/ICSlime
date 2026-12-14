@@ -29,6 +29,9 @@ public final class ICSlime extends AreaGame {
     /** The main character of the game. */
     private ICSlimePlayer player;
 
+    /** Whether the game is over, that is whether the player is dead or has won. */
+    private boolean gameOver;
+
     /**
      * Gives the title of the game.
      *
@@ -49,7 +52,9 @@ public final class ICSlime extends AreaGame {
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
-            setPauseMenu(new ICSlimeMenu("PAUSE"));
+            requestResume();
+            gameOver = false;
+            setPauseMenu(new ICSlimeMenu("PAUSE", true));
             createAreas();
             initArea(STARTING_AREA);
             return true;
@@ -58,8 +63,9 @@ public final class ICSlime extends AreaGame {
     }
 
     /**
-     * Updates the game, and therefore its current area, then pauses the game if requested,
-     * resets it if requested and changes the area if the player is going through a door.
+     * Updates the game, and therefore its current area, then ends the game if the player is dead
+     * or has won, pauses it if requested, resets it if requested and changes the area
+     * if the player is going through a door.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
@@ -67,6 +73,7 @@ public final class ICSlime extends AreaGame {
     public void update(float deltaTime) {
         super.update(deltaTime);
         Keyboard keyboard = getWindow().getKeyboard();
+        endGameIfOver();
         pauseIfPressed(keyboard);
         resetIfPressed(keyboard);
         if (player.getPassedDoor() != null) {
@@ -116,7 +123,7 @@ public final class ICSlime extends AreaGame {
      * @param keyboard (Keyboard): keyboard of the game, not null
      */
     private void resetIfPressed(Keyboard keyboard) {
-        if (keyboard.get(RESET_GAME).isPressed() && !isPaused()) {
+        if (keyboard.get(RESET_GAME).isPressed() && (!isPaused() || gameOver)) {
             begin(getWindow(), getFileSystem());
         }
     }
@@ -129,6 +136,25 @@ public final class ICSlime extends AreaGame {
      */
     private void pauseIfPressed(Keyboard keyboard) {
         if (keyboard.get(PAUSE_GAME).isPressed() && !isPaused()) {
+            requestPause();
+        }
+    }
+
+    /**
+     * Ends the game when the player dies or wins: displays the corresponding menu, which
+     * cannot be closed with the pause key, and pauses the game. Does nothing if the game is already over.
+     */
+    private void endGameIfOver() {
+        if (gameOver) {
+            return;
+        }
+        if (player.isDead()) {
+            gameOver = true;
+            setPauseMenu(new ICSlimeMenu("GAME OVER", false));
+            requestPause();
+        } else if (player.hasWon()) {
+            gameOver = true;
+            setPauseMenu(new ICSlimeMenu("VICTORY", false));
             requestPause();
         }
     }
