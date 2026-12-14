@@ -33,6 +33,9 @@ public final class ICSlime extends AreaGame {
     /** Whether the game is over, that is whether the player is dead or has won. */
     private boolean gameOver;
 
+    /** Whether the dialog of the reunion with the friendly slime has already been displayed. */
+    private boolean reunionShown;
+
     /** The dialog which is currently displayed, null if there is none. */
     private Dialog dialog = null;
 
@@ -60,6 +63,7 @@ public final class ICSlime extends AreaGame {
             dialog = new Dialog("welcome");
             requestResume();
             gameOver = false;
+            reunionShown = false;
             setPauseMenu(new ICSlimeMenu("PAUSE", true));
             createAreas();
             initArea(STARTING_AREA);
@@ -158,7 +162,9 @@ public final class ICSlime extends AreaGame {
 
     /**
      * Ends the game when the player dies or wins: displays the corresponding menu, which
-     * cannot be closed with the pause key, and pauses the game. Does nothing if the game is already over.
+     * cannot be closed with the pause key, and pauses the game. When the player wins, the dialog
+     * of the reunion is displayed first, and the menu of the victory once it is completed.
+     * Does nothing if the game is already over.
      */
     private void endGameIfOver() {
         if (gameOver) {
@@ -169,9 +175,14 @@ public final class ICSlime extends AreaGame {
             setPauseMenu(new ICSlimeMenu("GAME OVER", false));
             requestPause();
         } else if (player.hasWon()) {
-            gameOver = true;
-            setPauseMenu(new ICSlimeMenu("VICTORY", false));
-            requestPause();
+            if (!reunionShown) {
+                reunionShown = true;
+                dialog = new Dialog("reunion");
+            } else {
+                gameOver = true;
+                setPauseMenu(new ICSlimeMenu("VICTORY", false));
+                requestPause();
+            }
         }
     }
 
