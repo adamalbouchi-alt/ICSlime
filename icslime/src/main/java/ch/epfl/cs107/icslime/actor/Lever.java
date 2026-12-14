@@ -4,6 +4,7 @@ import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.AreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.signal.logic.Logic;
@@ -14,9 +15,18 @@ import java.util.List;
 
 /**
  * A lever which the player switches by pushing it. It is a signal: it is on when the lever is down.
- * Provisional version: it is not drawn yet and it is always off.
+ * It is up at the start.
  */
 public final class Lever extends AreaEntity implements Logic {
+
+    /** Indicates whether the lever is down. */
+    private boolean isDown = false;
+
+    /** Image of the lever when it is up. */
+    private final Sprite leverUp = new Sprite("LeverUp", 1f, 1f, this);
+
+    /** Image of the lever when it is down. */
+    private final Sprite leverDown = new Sprite("LeverDown", 1f, 1f, this);
 
     /**
      * Lever constructor
@@ -29,21 +39,20 @@ public final class Lever extends AreaEntity implements Logic {
     }
 
     /**
-     * Switches the lever.
-     * Provisional version: does nothing yet.
+     * Switches the lever: up if it was down, down if it was up.
      */
     public void toggle() {
+        isDown = !isDown;
     }
 
     /**
      * Indicates whether the lever is on.
-     * Provisional version: always false.
      *
      * @return (boolean): true if the lever is down
      */
     @Override
     public boolean isOn() {
-        return false;
+        return isDown;
     }
 
     /**
@@ -57,13 +66,17 @@ public final class Lever extends AreaEntity implements Logic {
     }
 
     /**
-     * Draws the lever.
-     * Provisional version: draws nothing yet.
+     * Draws the lever, with the image of its current position.
      *
      * @param canvas (Canvas): drawing target, not null
      */
     @Override
     public void draw(Canvas canvas) {
+        if (isDown) {
+            leverDown.draw(canvas);
+        } else {
+            leverUp.draw(canvas);
+        }
     }
 
     /**

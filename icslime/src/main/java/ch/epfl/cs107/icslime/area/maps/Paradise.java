@@ -1,5 +1,6 @@
 package ch.epfl.cs107.icslime.area.maps;
 
+import ch.epfl.cs107.icslime.actor.FriendlySlime;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.actor.obstacles.StructuralObstacle;
 import ch.epfl.cs107.icslime.area.BehaviorFactory;
@@ -56,9 +57,10 @@ public final class Paradise extends ICSlimeArea {
         registerObstacles(StructuralObstacle.Type.TREE, TREES);
         registerObstacles(StructuralObstacle.Type.CRYSTAL, CRYSTALS);
         registerObstacles(StructuralObstacle.Type.BUSH, BUSHES);
-        registerActor(new Coin(this, new DiscreteCoordinates(14, 18), Coin.CoinType.GOLD));
-        registerActor(new Coin(this, new DiscreteCoordinates(15, 18), Coin.CoinType.GOLD));
-        registerActor(new Coin(this, new DiscreteCoordinates(16, 18), Coin.CoinType.GOLD));
+        registerActor(new Coin(this, new DiscreteCoordinates(14, 16), Coin.CoinType.GOLD));
+        registerActor(new Coin(this, new DiscreteCoordinates(15, 16), Coin.CoinType.GOLD));
+        registerActor(new Coin(this, new DiscreteCoordinates(16, 16), Coin.CoinType.GOLD));
+        registerActor(new FriendlySlime(this, new DiscreteCoordinates(15, 19)));
     }
 
     /**
