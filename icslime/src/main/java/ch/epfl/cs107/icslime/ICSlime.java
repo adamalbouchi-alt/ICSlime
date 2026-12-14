@@ -8,7 +8,9 @@ import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
 import ch.epfl.cs107.icslime.area.maps.DiamondLand;
 import ch.epfl.cs107.icslime.area.maps.Island;
 import ch.epfl.cs107.icslime.area.maps.Paradise;
+import ch.epfl.cs107.icslime.handler.ICSlimeMenu;
 import ch.epfl.cs107.play.areagame.AreaGame;
+import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Keyboard;
@@ -28,6 +30,12 @@ public final class ICSlime extends AreaGame {
     /** The main character of the game. */
     private ICSlimePlayer player;
 
+    /** Whether the game is over, that is whether the player is dead or has won. */
+    private boolean gameOver;
+
+    /** The dialog which is currently displayed, null if there is none. */
+    private Dialog dialog = null;
+
     /**
      * Gives the title of the game.
      *
@@ -39,7 +47,8 @@ public final class ICSlime extends AreaGame {
     }
 
     /**
-     * Initializes the game: creates the areas, then the player in the starting area.
+     * Initializes the game: starts the welcome dialog, creates the areas, then the player
+     * in the starting area.
      *
      * @param window     (Window): display context, not null
      * @param fileSystem (FileSystem): given file system, not null
@@ -48,6 +57,10 @@ public final class ICSlime extends AreaGame {
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
+            dialog = new Dialog("welcome");
+            requestResume();
+            gameOver = false;
+            setPauseMenu(new ICSlimeMenu("PAUSE", true));
             createAreas();
             initArea(STARTING_AREA);
             return true;
@@ -56,15 +69,28 @@ public final class ICSlime extends AreaGame {
     }
 
     /**
-     * Updates the game, and therefore its current area, then resets the game if requested
-     * and changes the area if the player is going through a door.
+     * Makes the current dialog go on when the corresponding key is pressed and removes it when it
+     * is completed. Then updates the game, and therefore its current area, ends the game if the
+     * player is dead or has won, pauses it if requested, resets it if requested and changes the
+     * area if the player is going through a door.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
     @Override
     public void update(float deltaTime) {
-        super.update(deltaTime);
         Keyboard keyboard = getWindow().getKeyboard();
+        if (dialog != null) {
+            if (keyboard.get(NEXT_DIALOG).isPressed()) {
+                dialog.update(0);
+            }
+            if (dialog.isCompleted()) {
+                dialog = null;
+            }
+            return;
+        }
+        super.update(deltaTime);
+        endGameIfOver();
+        pauseIfPressed(keyboard);
         resetIfPressed(keyboard);
         if (player.getPassedDoor() != null) {
             switchArea();
@@ -107,13 +133,56 @@ public final class ICSlime extends AreaGame {
     }
 
     /**
-     * Restarts the game, as at its first launch, when the reset key is pressed.
+     * Restarts the game, as at its first launch, when the reset key is pressed
+     * and the game is not paused.
      *
      * @param keyboard (Keyboard): keyboard of the game, not null
      */
     private void resetIfPressed(Keyboard keyboard) {
-        if (keyboard.get(RESET_GAME).isPressed()) {
+        if (keyboard.get(RESET_GAME).isPressed() && (!isPaused() || gameOver)) {
             begin(getWindow(), getFileSystem());
+        }
+    }
+
+    /**
+     * Pauses the game when the pause key is pressed and the game is not already paused.
+     * Resuming is done by the pause menu itself.
+     *
+     * @param keyboard (Keyboard): keyboard of the game, not null
+     */
+    private void pauseIfPressed(Keyboard keyboard) {
+        if (keyboard.get(PAUSE_GAME).isPressed() && !isPaused()) {
+            requestPause();
+        }
+    }
+
+    /**
+     * Ends the game when the player dies or wins: displays the corresponding menu, which
+     * cannot be closed with the pause key, and pauses the game. Does nothing if the game is already over.
+     */
+    private void endGameIfOver() {
+        if (gameOver) {
+            return;
+        }
+        if (player.isDead()) {
+            gameOver = true;
+            setPauseMenu(new ICSlimeMenu("GAME OVER", false));
+            requestPause();
+        } else if (player.hasWon()) {
+            gameOver = true;
+            setPauseMenu(new ICSlimeMenu("VICTORY", false));
+            requestPause();
+        }
+    }
+
+    /**
+     * Draws the current area, then the current dialog above it if there is one.
+     */
+    @Override
+    public void draw() {
+        super.draw();
+        if (dialog != null) {
+            dialog.draw(getWindow());
         }
     }
 }
