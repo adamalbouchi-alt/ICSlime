@@ -8,6 +8,7 @@ import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
 import ch.epfl.cs107.icslime.area.maps.DiamondLand;
 import ch.epfl.cs107.icslime.area.maps.Island;
 import ch.epfl.cs107.icslime.area.maps.Paradise;
+import ch.epfl.cs107.icslime.handler.ICSlimeMenu;
 import ch.epfl.cs107.play.areagame.AreaGame;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
@@ -48,6 +49,7 @@ public final class ICSlime extends AreaGame {
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
+            setPauseMenu(new ICSlimeMenu("PAUSE"));
             createAreas();
             initArea(STARTING_AREA);
             return true;
@@ -56,8 +58,8 @@ public final class ICSlime extends AreaGame {
     }
 
     /**
-     * Updates the game, and therefore its current area, then resets the game if requested
-     * and changes the area if the player is going through a door.
+     * Updates the game, and therefore its current area, then pauses the game if requested,
+     * resets it if requested and changes the area if the player is going through a door.
      *
      * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
@@ -65,6 +67,7 @@ public final class ICSlime extends AreaGame {
     public void update(float deltaTime) {
         super.update(deltaTime);
         Keyboard keyboard = getWindow().getKeyboard();
+        pauseIfPressed(keyboard);
         resetIfPressed(keyboard);
         if (player.getPassedDoor() != null) {
             switchArea();
@@ -107,13 +110,26 @@ public final class ICSlime extends AreaGame {
     }
 
     /**
-     * Restarts the game, as at its first launch, when the reset key is pressed.
+     * Restarts the game, as at its first launch, when the reset key is pressed
+     * and the game is not paused.
      *
      * @param keyboard (Keyboard): keyboard of the game, not null
      */
     private void resetIfPressed(Keyboard keyboard) {
-        if (keyboard.get(RESET_GAME).isPressed()) {
+        if (keyboard.get(RESET_GAME).isPressed() && !isPaused()) {
             begin(getWindow(), getFileSystem());
+        }
+    }
+
+    /**
+     * Pauses the game when the pause key is pressed and the game is not already paused.
+     * Resuming is done by the pause menu itself.
+     *
+     * @param keyboard (Keyboard): keyboard of the game, not null
+     */
+    private void pauseIfPressed(Keyboard keyboard) {
+        if (keyboard.get(PAUSE_GAME).isPressed() && !isPaused()) {
+            requestPause();
         }
     }
 }
