@@ -1,22 +1,50 @@
 package ch.epfl.cs107.icslime.actor;
 
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
-import ch.epfl.cs107.play.areagame.actor.AreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.Animation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
-import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.window.Canvas;
 
-import java.util.Collections;
-import java.util.List;
+import static ch.epfl.cs107.icslime.actor.util.RandomGenerator.randomEnumValue;
 
 /**
  * A friendly, non-playable slime: the soul mate that the player looks for during its quest.
- * Meeting it makes hearts appear and ends the game with a victory.
- * Provisional version: it is not drawn yet and meeting it has no visible effect.
+ * Meeting it makes a heart appear above it and baby slimes appear next to it, and ends the game with a victory.
  */
-public final class FriendlySlime extends AreaEntity {
+public final class FriendlySlime extends NonPlayableSlime {
+
+    /** Category of the friendly slime, which decides its images. */
+    private static final SlimeType SLIME_TYPE = SlimeType.AMETHYST;
+
+    /** Size of the drawing of the slime, in cells: the same as the player. */
+    private static final float SIZE = 4f;
+
+    /** Number of images of the heart animation. */
+    private static final int HEART_FRAMES = 4;
+
+    /** Size of one image of the heart animation in its file, in pixels. */
+    private static final int HEART_REGION_SIZE = 16;
+
+    /** Size of the drawing of the heart, in cells. */
+    private static final float HEART_SIZE = 1f;
+
+    /** Anchor of the drawing of the heart, relative to the cell of the slime: above the slime. */
+    private static final Vector HEART_ANCHOR = new Vector(0f, 1f);
+
+    /** Duration of each image of the heart animation, in frames. */
+    private static final int HEART_DURATION = 4;
+
+    /** Positions of the baby slimes, relative to the friendly slime, as {dx, dy}: on its left and on its right. */
+    private static final int[][] BABY_OFFSETS = {{-1, 0}, {1, 0}};
+
+    /** Animation of the heart which appears above the slime once it has met the player. */
+    private final Animation heartAnimation;
+
+    /** Indicates whether the slime has met the player. */
+    private boolean haveMet = false;
 
     /**
      * FriendlySlime constructor
@@ -25,54 +53,59 @@ public final class FriendlySlime extends AreaEntity {
      * @param position (DiscreteCoordinates): position of the slime, not null
      */
     public FriendlySlime(Area area, DiscreteCoordinates position) {
-        super(area, Orientation.DOWN, position);
+        super(area, position, SLIME_TYPE, SIZE);
+        heartAnimation = new Animation("misc/heart", HEART_FRAMES, HEART_SIZE, HEART_SIZE, this,
+                HEART_REGION_SIZE, HEART_REGION_SIZE, HEART_ANCHOR, HEART_DURATION, true);
     }
 
     /**
-     * Makes the slime meet the player.
-     * Provisional version: does nothing yet.
+     * Makes the slime meet the player: a heart appears above it, and baby slimes appear next to it.
+     * Meeting the player again has no effect.
      */
     public void meet() {
+        if (!haveMet) {
+            haveMet = true;
+            registerBabies();
+        }
     }
 
     /**
-     * Draws the slime.
-     * Provisional version: draws nothing yet.
+     * Registers a baby slime of a random category on each free cell among the positions of the babies.
+     */
+    private void registerBabies() {
+        for (int[] offset : BABY_OFFSETS) {
+            DiscreteCoordinates position = getCurrentMainCellCoordinates().jump(offset[0], offset[1]);
+            BabySlime baby = new BabySlime(getOwnerArea(), position, randomEnumValue(SlimeType.class));
+            if (getOwnerArea().canEnterAreaCells(baby, baby.getCurrentCells())) {
+                getOwnerArea().registerActor(baby);
+            }
+        }
+    }
+
+    /**
+     * Draws the slime, and its heart once it has met the player.
      *
      * @param canvas (Canvas): drawing target, not null
      */
     @Override
     public void draw(Canvas canvas) {
+        super.draw(canvas);
+        if (haveMet) {
+            heartAnimation.draw(canvas);
+        }
     }
 
     /**
-     * Gives the cells occupied by the slime: only its main cell.
+     * Updates the slime: its animation goes on, and so does its heart once it has met the player.
      *
-     * @return (List of DiscreteCoordinates): the occupied cells
+     * @param deltaTime (float): elapsed time since the last update, in seconds, non-negative
      */
     @Override
-    public List<DiscreteCoordinates> getCurrentCells() {
-        return Collections.singletonList(getCurrentMainCellCoordinates());
-    }
-
-    /**
-     * Indicates whether the slime prevents other entities from entering its cell.
-     *
-     * @return (boolean): always true
-     */
-    @Override
-    public boolean takeCellSpace() {
-        return true;
-    }
-
-    /**
-     * Indicates whether the slime accepts contact interactions.
-     *
-     * @return (boolean): always false
-     */
-    @Override
-    public boolean isCellInteractable() {
-        return false;
+    public void update(float deltaTime) {
+        super.update(deltaTime);
+        if (haveMet) {
+            heartAnimation.update(deltaTime);
+        }
     }
 
     /**
