@@ -40,27 +40,20 @@
 
 ## 3. Extensions
 
-- **Slimes non jouables** : `NonPlayableSlime` (`icslime.actor`), abstraite, hérite d'`AreaEntity`.
-  C'est un slime immobile sur une cellule, non traversable, qui joue son animation de repos.
-  Ce n'est pas un `FragmentedCharacter` : il ne se déplace pas, n'a pas de fragments et ne subit
-  pas de dégâts.
-  - `FriendlySlime`, l'âme sœur, accepte les interactions à distance. Quand le joueur lui fait face,
-    elle appelle `meet()` : un cœur animé s'affiche et deux `BabySlime` de type aléatoire
-    apparaissent sur les cellules libres à côté. Le joueur passe alors dans l'état « gagné ».
-  - `BabySlime` fait la moitié de la taille et n'accepte aucune interaction.
-- **Leviers** : `Lever` (`icslime.actor`) hérite d'`AreaEntity` et implémente `Logic`. Il est allumé
-  quand il est baissé. Le joueur le bascule en le poussant 0,5 s, avec la même méthode que pour les
-  pierres et les blocs (`consumePush`). Dans `DiamondLand`, `MultipleAnd` et `Not` combinent les
-  trois leviers pour ouvrir un téléporteur ou déclencher une vague piège.
-- **Interactions** : `ICSlimeInteractionHandler` a reçu deux méthodes par défaut,
-  `interactWith(FriendlySlime)` et `interactWith(Lever)`.
-- **Dialogues** : `ICSlime` utilise le `Dialog` fourni : le dialogue d'accueil au début, celui des
-  retrouvailles après la victoire. Tant qu'un dialogue est affiché, le jeu n'est pas mis à jour.
-- **Pause et fin de partie** : `ICSlime` installe un `ICSlimeMenu` avec `setPauseMenu`. Après la mort
-  ou la victoire, un `Cooldown` de 3 s laisse voir la fin avant GAME OVER ou VICTORY. `E` relance
-  la partie même depuis ces écrans.
-- **Barres de vie** : chaque `Monster` dessine sa `Health` (classe fournie).
-- **Immunité visible** : `ICSlimeCharacter` fait clignoter le personnage pendant son immunité.
+- **Slimes non jouables** : `NonPlayableSlime` (`icslime.actor`), classe abstraite qui hérite
+  d'`AreaEntity`, avec deux sous-classes, `FriendlySlime` et `BabySlime`. Ce n'est pas un
+  `FragmentedCharacter` : ces slimes ne se déplacent pas, n'ont pas de fragments et ne subissent
+  pas de dégâts. `FriendlySlime.meet()` enregistre les bébés dans son aire. Le joueur mémorise sa
+  victoire (`hasWon()`), et `ICSlime` la consulte pour terminer la partie.
+- **Leviers** : `Lever` (`icslime.actor`) hérite d'`AreaEntity` et implémente `Logic`. Dans
+  `DiamondLand`, les leviers se combinent avec les signaux fournis (`MultipleAnd`, `Not`). Le joueur
+  les bascule avec `consumePush`, comme les pierres et les blocs.
+- **Interactions** : deux méthodes par défaut ont été ajoutées à `ICSlimeInteractionHandler`,
+  `interactWith(FriendlySlime)` et `interactWith(Lever)`. Seul le gestionnaire du joueur les redéfinit.
+- **Dialogues, pause et fin de partie** : gérés dans `ICSlime`, avec le `Dialog` fourni, un
+  `ICSlimeMenu` (`setPauseMenu`, `requestPause`) et un `Cooldown` pour le délai de fin.
+- **Barres de vie** : un attribut `Health` (classe fournie) dans `Monster`.
+- **Immunité visible** : gérée dans `ICSlimeCharacter`, donc commune au slime et aux monstres.
 
 ## Annexe : réponses aux questions
 

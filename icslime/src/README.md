@@ -57,12 +57,36 @@ célèbre les retrouvailles, puis l'écran VICTORY s'affiche.
 Si le slime perd son dernier fragment rouge, il meurt et l'écran GAME OVER apparaît. Dans les deux
 cas, `E` relance la partie.
 
-## Extensions
+## Composants ajoutés ou modifiés
 
-Slimes non jouables (âme sœur et bébés), leviers, dialogues, pause et écrans de fin, barres de vie
-des monstres, clignotement pendant l'immunité. Leur conception est décrite dans `CONCEPTION.md`.
+**Ajoutés (extensions)**
+- **Âme sœur** (`FriendlySlime`) : slime immobile qui bloque sa case. Quand le joueur lui fait face,
+  un cœur s'anime au-dessus d'elle, deux bébés slimes apparaissent à côté et la partie est gagnée.
+- **Bébés slimes** (`BabySlime`) : slimes immobiles, deux fois plus petits, de type aléatoire.
+  Ils bloquent leur case et n'ont aucune interaction.
+- **Leviers** (`Lever`) : non traversables. On les bascule en les poussant 0,5 s, comme une pierre.
+  Un levier baissé est « allumé ». Les trois leviers de DiamondLand se combinent comme décrit
+  dans le scénario.
+- **Dialogues** : le jeu est figé tant qu'un dialogue est affiché.
+- **Pause et fin de partie** : `P` met en pause et reprend. Après la mort ou la victoire, le jeu
+  continue 3 s avant l'écran GAME OVER ou VICTORY. Ces écrans ne se ferment pas, mais `E` relance
+  la partie.
+- **Barres de vie** : chaque monstre affiche ses points de vie au-dessus de lui.
+- **Immunité visible** : après un coup, le slime et les monstres clignotent pendant leur immunité.
+
+**Variantes de l'énoncé**
+- **Fragment lancé** : il s'arrête dès qu'il touche un monstre et retombe en fragment devant lui.
+- **Portail d'Island** : une fois apparu, il reste ouvert, même quand le slime quitte la plaque.
+- **Monstres** : un monstre ignore un slime mort. Un coup sans effet (`NONE`) lui retire quand même
+  un point de vie.
+- **Reset** : il relance aussi le dialogue d'accueil ; `Échap` permet de le passer.
 
 ## Fichiers JSON
 
-Les fichiers fournis sont utilisés tels quels. Dans la légende, `rock_N` désigne l'image numéro N
-des rochers, donc la variante d'indice N−1 (images numérotées à partir de 1).
+Les fichiers JSON fournis sont utilisés sans modification de leurs clés.
+
+## Utilisation de l'IA
+
+Un assistant IA nous a aidés :
+- **Javadoc** : à rédiger et à corriger la Javadoc et les commentaires ;
+- **README et CONCEPTION** : pour la mise en forme et l'organisation de ces deux fichiers.

@@ -30,7 +30,8 @@ public final class Submit {
             Path.of("out"), // output folder in Eclipse
             TARGET_FOLDER,
             Path.of(".idea"),
-            Path.of("src", ".idea")
+            Path.of("src", ".idea"),
+            ICSLIME_RESOURCE_FOLDER.resolve("images").resolve("sprites").resolve("icslime")
     );
 
     // Les fichiers dont le nom commence par l'un de ces préfixes sont inclus dans le rendu.
@@ -38,8 +39,8 @@ public final class Submit {
     // Les fichiers dont le nom se termine par l'un de ces suffixes sont inclus dans le rendu.
     private static final Set<String> SUFFIXES_TO_SUBMIT = Set.of(
             ".java", ".png", ".ttf",
-            ".wav", ".xml", ".txt", ".md", ".pdf"
-            );
+            ".wav", ".xml", ".txt", ".md", ".pdf", ".json"
+    );
 
     private static final Set<Path> RESOURCE_FILES_TO_IGNORE = Set.of(
             "fonts/Dragonfly.ttf",
@@ -61,7 +62,7 @@ public final class Submit {
 
     public static void main(String[] args) {
         try {
-           // var root = ICMAZE.resolve("src").resolve("main");
+            // var root = ICMAZE.resolve("src").resolve("main");
             var root = ICSLIME.resolve("src");
             Set<Path> pathsToIgnore = new HashSet<>();
             pathsToIgnore.addAll(DIRECTORIES_TO_IGNORE);
