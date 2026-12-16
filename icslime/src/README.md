@@ -55,9 +55,8 @@ célèbre les retrouvailles, puis l'écran VICTORY s'affiche.
 Si le slime perd son dernier fragment rouge, il meurt et l'écran GAME OVER apparaît. Dans les deux
 cas, `E` relance la partie.
 
-## Composants ajoutés ou modifiés
+## Composants ajoutés (extensions)
 
-**Ajoutés (extensions)**
 - **Âme sœur** (`FriendlySlime`) : slime immobile qui bloque sa case. Quand le joueur lui fait face,
   un cœur s'anime au-dessus d'elle, deux bébés slimes apparaissent à côté et la partie est gagnée.
 - **Bébés slimes** (`BabySlime`) : slimes immobiles, deux fois plus petits, de type aléatoire.
@@ -67,9 +66,10 @@ cas, `E` relance la partie.
   dans le scénario.
 - **Dialogues** : le dialogue d'accueil s'affiche au lancement et après chaque reset. Le jeu est figé
   tant qu'un dialogue est affiché.
-- **Pause et fin de partie** : `P` met en pause et reprend. Après la mort ou la victoire, le jeu
-  continue 3 s avant l'écran GAME OVER ou VICTORY. Ces écrans ne se ferment pas, mais `E` relance
-  la partie.
+- **Pause et fin de partie** : `P` met en pause et reprend. Après la mort, le jeu continue 3 s
+  avant l'écran GAME OVER. Après la victoire, il continue 3 s, puis le dialogue des retrouvailles
+  s'affiche ; 3 s après sa fermeture, l'écran VICTORY apparaît. Ces écrans ne se ferment pas, mais
+  `E` relance la partie.
 - **Barres de vie** : chaque monstre affiche ses points de vie au-dessus de lui.
 - **Immunité visible** : après un coup, le slime et les monstres clignotent pendant leur immunité.
 

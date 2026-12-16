@@ -11,7 +11,12 @@
   le slime doit quitter la plaque 2x2 : sans persistance, le portail se refermerait.
 - **Vagues** : rayon de 2 cases (constante `WAVE_RADIUS`), soit une zone de 5x5 cases. Elle est assez
   grande pour les 4 monstres d'une vague difficile (la plus nombreuse), même si quelques cellules
-  sont occupées, et assez petite pour que les monstres apparaissent groupés près de leur plaque.
+  sont occupées, et assez petite pour que les monstres apparaissent groupés près de ce qui les
+  déclenche (plaque ou leviers).
+- **Obstacles structuraux** : le `Sprite` prend la largeur et la hauteur de son `SpriteConfig`, et non
+  celles du `Type` comme dans l'exemple de l'énoncé. Avec celles du `Type` (1x1 pour un arbre),
+  l'image serait réduite à une case et l'ancre fournie (par exemple −0,9) la décalerait sur la case
+  voisine.
 - **Reset** : il relance aussi le dialogue d'accueil, comme au premier lancement ; `Échap` le passe.
 
 ## 2. Classes ajoutées (hors extensions)
@@ -72,9 +77,9 @@
      nouvel acteur l'acquiert en implémentant l'interface, et `canEnter` ne change jamais.
 4. **Enregistrer les `Tile`** : seule une aire peut enregistrer des acteurs, mais seule la grille
    connaît ses cellules. `ICSlimeBehavior` offre donc une méthode de visibilité paquetage,
-   `registerActors(Area area)`. Dans `begin`, juste après `setBehavior`, `ICSlimeArea` l'appelle en
-   se passant elle-même. La méthode crée un `Tile` par cellule, construit à partir de sa cellule
-   (qui ne donne que le nom de son image).
+   `registerActors(Area area)`. Dans `begin`, quand la grille est générée, `ICSlimeArea` l'appelle
+   juste après `setBehavior`, en se passant elle-même. La méthode crée un `Tile` par cellule,
+   construit à partir de sa cellule (qui ne donne que le nom de son image).
    - La grille ne garde aucune référence à l'aire : elle la reçoit en paramètre le temps de l'appel.
    - Les cellules et leur masque ne sortent jamais de la grille.
    - La visibilité paquetage limite l'appel aux classes du paquetage `area`.
