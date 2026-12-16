@@ -65,16 +65,13 @@ cas, `E` relance la partie.
 - **Leviers** (`Lever`) : non traversables. On les bascule en les poussant 0,5 s, comme une pierre.
   Un levier baissé est « allumé ». Les trois leviers de DiamondLand se combinent comme décrit
   dans le scénario.
-- **Dialogues** : le jeu est figé tant qu'un dialogue est affiché.
+- **Dialogues** : le dialogue d'accueil s'affiche au lancement et après chaque reset. Le jeu est figé
+  tant qu'un dialogue est affiché.
 - **Pause et fin de partie** : `P` met en pause et reprend. Après la mort ou la victoire, le jeu
   continue 3 s avant l'écran GAME OVER ou VICTORY. Ces écrans ne se ferment pas, mais `E` relance
   la partie.
 - **Barres de vie** : chaque monstre affiche ses points de vie au-dessus de lui.
 - **Immunité visible** : après un coup, le slime et les monstres clignotent pendant leur immunité.
-
-**Variantes de l'énoncé**
-- **Fragment lancé** : il s'arrête dès qu'il touche un monstre et retombe en fragment devant lui.
-- **Reset** : il relance aussi le dialogue d'accueil ; `Échap` permet de le passer.
 
 ## Utilisation de l'IA
 

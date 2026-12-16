@@ -12,10 +12,6 @@
 - **Vagues** : rayon de 2 cases (constante `WAVE_RADIUS`), soit une zone de 5x5 cases. Elle est assez
   grande pour les 4 monstres d'une vague difficile (la plus nombreuse), même si quelques cellules
   sont occupées, et assez petite pour que les monstres apparaissent groupés près de leur plaque.
-- **Fragment lancé** : il est aussi « stoppé » dès qu'il touche un monstre, puis redevient un fragment
-  ramassable. Ainsi, un fragment ne touche qu'un seul monstre : sinon, si le monstre touché libérait
-  sa case (en mourant ou en se déplaçant), le fragment poursuivrait sa course et pourrait en toucher
-  d'autres.
 - **Reset** : il relance aussi le dialogue d'accueil, comme au premier lancement ; `Échap` le passe.
 
 ## 2. Classes ajoutées (hors extensions)
