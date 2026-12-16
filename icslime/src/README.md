@@ -1,7 +1,5 @@
 # ICSlime
 
-Mini-projet 2 de CS-107, par Selim et Adam.
-
 ## Lancer le jeu
 
 Lancer `main` dans `ch.epfl.cs107.Play`. La partie commence dans `DarkAnteroom`.
@@ -76,14 +74,7 @@ cas, `E` relance la partie.
 
 **Variantes de l'énoncé**
 - **Fragment lancé** : il s'arrête dès qu'il touche un monstre et retombe en fragment devant lui.
-- **Portail d'Island** : une fois apparu, il reste ouvert, même quand le slime quitte la plaque.
-- **Monstres** : un monstre ignore un slime mort. Un coup sans effet (`NONE`) lui retire quand même
-  un point de vie.
 - **Reset** : il relance aussi le dialogue d'accueil ; `Échap` permet de le passer.
-
-## Fichiers JSON
-
-Les fichiers JSON fournis sont utilisés sans modification de leurs clés.
 
 ## Utilisation de l'IA
 

@@ -4,25 +4,19 @@
 
 - **Changement d'aire** : le joueur ne donne pas au jeu la porte qu'il traverse (objet modifiable).
   Il expose seulement `isPassingDoor`, `getDoorDestination` et `getDoorArrival`.
-- **Fichiers JSON** : `player_spawn` est relatif à `terrain_spawn` ; `rock_N` donne la variante N−1
-  (images numérotées à partir de 1). Le fichier est lu dans `ICSlimeArea.begin`, juste avant
-  `createArea`. Une aire sans fichier redéfinit `getPlayerSpawnPosition`.
+- **Fichiers JSON** : `player_spawn` est relatif à `terrain_spawn`, comme les acteurs du tableau
+  `terrain`. Le fichier est lu une seule fois dans `ICSlimeArea.begin`, juste avant `createArea` :
+  ainsi, aucune aire concrète n'a à le lire elle-même dans son `createArea`.
 - **Portail d'Island** : son signal est `PersistentSignal(plaque)`. Pour entrer dans le portail 2x2,
   le slime doit quitter la plaque 2x2 : sans persistance, le portail se refermerait.
-- **Seconde vague de BattleField** : `And(PersistentSignal(plaque), Not(premièreVague))`, car l'énoncé
-  dit que la plaque « a été activée ». Une vague étant allumée tant qu'elle n'est pas vaincue,
-  « vaincue » s'écrit `Not(vague)`.
-- **Vagues** : rayon de 2 cases (constante `WAVE_RADIUS`).
-- **Fragment lancé** : il est « stoppé » dès qu'il touche un monstre ou ne peut pas entrer dans la
-  cellule suivante, puis redevient un fragment ramassable.
-- **Combat** : un dommage `NONE` ne devient pas l'effet courant du monstre, mais lui retire un point
-  de vie. Un monstre oublie une cible morte.
-- **Champ de vision du slime** : hors attaque, les cellules qui font face aux siennes, sans ses
-  propres cellules.
-- **Touches** : `PLAYER_AZERTY`, et deux touches ajoutées à `KeyBindings` (`NEXT_DIALOG`,
-  `SKIP_DIALOG`).
+- **Vagues** : rayon de 2 cases (constante `WAVE_RADIUS`), soit une zone de 5x5 cases. Elle est assez
+  grande pour les 4 monstres d'une vague difficile (la plus nombreuse), même si quelques cellules
+  sont occupées, et assez petite pour que les monstres apparaissent groupés près de leur plaque.
+- **Fragment lancé** : il est aussi « stoppé » dès qu'il touche un monstre, puis redevient un fragment
+  ramassable. Ainsi, un fragment ne touche qu'un seul monstre : sinon, si le monstre touché libérait
+  sa case (en mourant ou en se déplaçant), le fragment poursuivrait sa course et pourrait en toucher
+  d'autres.
 - **Reset** : il relance aussi le dialogue d'accueil, comme au premier lancement ; `Échap` le passe.
-- **Tuiles** : 1,1 case de côté, pour éviter des démarcations entre elles.
 
 ## 2. Classes ajoutées (hors extensions)
 
@@ -31,12 +25,6 @@
   quand on la ramasse.
 - `CellUtils` (`icslime.actor.util`) : calcule les cellules d'un rectangle. Utilisée par `Obstacle`,
   `PressurePlate`, `Teleporter`, le slime et `MonsterWave`, pour ne pas répéter la double boucle.
-- `Monster.Strength` (énumération imbriquée, `icslime.actor.harmful`) : pour chaque niveau de force,
-  la pièce lâchée, les points de vie et la portée de détection.
-- `MonsterWave.Difficulty` (énumération imbriquée, `icslime.actor`) : le nombre de monstres de chaque
-  force pour une difficulté.
-- `ICSlimeMenu` (`icslime.handler`) : sous-classe de `PauseMenu` qui affiche un texte au centre.
-  Elle se ferme avec `P` pour la pause, mais pas pour GAME OVER et VICTORY.
 
 ## 3. Extensions
 
@@ -52,8 +40,10 @@
   `interactWith(FriendlySlime)` et `interactWith(Lever)`. Seul le gestionnaire du joueur les redéfinit.
 - **Dialogues, pause et fin de partie** : gérés dans `ICSlime`, avec le `Dialog` fourni, un
   `ICSlimeMenu` (`setPauseMenu`, `requestPause`) et un `Cooldown` pour le délai de fin.
+  `ICSlimeMenu` (`icslime.handler`) est une sous-classe de `PauseMenu` qui affiche un texte au
+  centre ; elle se ferme avec `P` pour la pause, mais pas pour GAME OVER et VICTORY. Deux touches
+  ont été ajoutées à `KeyBindings` : `NEXT_DIALOG` et `SKIP_DIALOG`.
 - **Barres de vie** : un attribut `Health` (classe fournie) dans `Monster`.
-- **Immunité visible** : gérée dans `ICSlimeCharacter`, donc commune au slime et aux monstres.
 
 ## Annexe : réponses aux questions
 
